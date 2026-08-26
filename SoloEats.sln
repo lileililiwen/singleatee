@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SoloEats.Importer", "src\So
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SoloEats.Planner", "src\SoloEats.Planner\SoloEats.Planner.csproj", "{B1182E06-3731-4995-896E-374D18B43751}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SoloEats.Notifications", "src\SoloEats.Notifications\SoloEats.Notifications.csproj", "{1D00328A-3578-45F0-82D2-369379BB0A06}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -115,6 +117,18 @@ Global
 		{B1182E06-3731-4995-896E-374D18B43751}.Release|x64.Build.0 = Release|Any CPU
 		{B1182E06-3731-4995-896E-374D18B43751}.Release|x86.ActiveCfg = Release|Any CPU
 		{B1182E06-3731-4995-896E-374D18B43751}.Release|x86.Build.0 = Release|Any CPU
+		{1D00328A-3578-45F0-82D2-369379BB0A06}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1D00328A-3578-45F0-82D2-369379BB0A06}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1D00328A-3578-45F0-82D2-369379BB0A06}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{1D00328A-3578-45F0-82D2-369379BB0A06}.Debug|x64.Build.0 = Debug|Any CPU
+		{1D00328A-3578-45F0-82D2-369379BB0A06}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1D00328A-3578-45F0-82D2-369379BB0A06}.Debug|x86.Build.0 = Debug|Any CPU
+		{1D00328A-3578-45F0-82D2-369379BB0A06}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1D00328A-3578-45F0-82D2-369379BB0A06}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1D00328A-3578-45F0-82D2-369379BB0A06}.Release|x64.ActiveCfg = Release|Any CPU
+		{1D00328A-3578-45F0-82D2-369379BB0A06}.Release|x64.Build.0 = Release|Any CPU
+		{1D00328A-3578-45F0-82D2-369379BB0A06}.Release|x86.ActiveCfg = Release|Any CPU
+		{1D00328A-3578-45F0-82D2-369379BB0A06}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -127,5 +141,6 @@ Global
 		{F11BE51E-5A81-4F2A-8764-1CED4BDC14FC} = {66072FBE-11DF-4146-A107-408BE2D6AF08}
 		{82461705-3AF1-457C-B7DB-BCF3636B484B} = {66072FBE-11DF-4146-A107-408BE2D6AF08}
 		{B1182E06-3731-4995-896E-374D18B43751} = {66072FBE-11DF-4146-A107-408BE2D6AF08}
+		{1D00328A-3578-45F0-82D2-369379BB0A06} = {66072FBE-11DF-4146-A107-408BE2D6AF08}
 	EndGlobalSection
 EndGlobal

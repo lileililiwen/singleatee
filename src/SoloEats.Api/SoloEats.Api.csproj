@@ -10,6 +10,7 @@
     <ProjectReference Include="..\SoloEats.Infrastructure\SoloEats.Infrastructure.csproj" />
     <ProjectReference Include="..\SoloEats.Importer\SoloEats.Importer.csproj" />
     <ProjectReference Include="..\SoloEats.Planner\SoloEats.Planner.csproj" />
+    <ProjectReference Include="..\SoloEats.Notifications\SoloEats.Notifications.csproj" />
   </ItemGroup>
 
   <ItemGroup>

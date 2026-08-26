@@ -81,7 +81,8 @@ public static class BillingEndpoints
     private static async Task<IResult> WebhookAsync(
         HttpContext http,
         IStripeGateway stripe,
-        BillingService billing)
+        BillingService billing,
+        SoloEats.Notifications.NotificationService notifications)
     {
         string json;
         using (var reader = new StreamReader(http.Request.Body))
@@ -99,7 +100,38 @@ public static class BillingEndpoints
         }
 
         var applied = await billing.ApplyAsync(envelope);
+
+        // Transactional dunning emails (bypass optional-type preferences).
+        if (applied)
+        {
+            var userId = await ResolveUserIdAsync(http, envelope);
+            if (userId is not null)
+            {
+                switch (envelope.Type)
+                {
+                    case "invoice.payment_failed":
+                        await notifications.SendPaymentFailedAsync(userId);
+                        break;
+                    case "customer.subscription.deleted":
+                        await notifications.SendDowngradeNoticeAsync(userId);
+                        break;
+                }
+            }
+        }
+
         return Results.Ok(new WebhookResponse(envelope.Id, applied));
+    }
+
+    private static async Task<string?> ResolveUserIdAsync(HttpContext http, StripeEventEnvelope envelope)
+    {
+        if (envelope.UserId is not null) return envelope.UserId;
+        if (envelope.SubscriptionId is null) return null;
+
+        var db = http.RequestServices.GetRequiredService<SoloEatsDbContext>();
+        return await db.Subscriptions
+            .Where(s => s.StripeSubscriptionId == envelope.SubscriptionId)
+            .Select(s => s.UserId)
+            .FirstOrDefaultAsync();
     }
 }
 

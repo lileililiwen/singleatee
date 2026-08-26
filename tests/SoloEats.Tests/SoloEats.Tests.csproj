@@ -32,6 +32,7 @@
     <ProjectReference Include="..\..\src\SoloEats.Infrastructure\SoloEats.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\SoloEats.Importer\SoloEats.Importer.csproj" />
     <ProjectReference Include="..\..\src\SoloEats.Api\SoloEats.Api.csproj" />
+    <ProjectReference Include="..\..\src\SoloEats.Notifications\SoloEats.Notifications.csproj" />
   </ItemGroup>
 
 </Project>

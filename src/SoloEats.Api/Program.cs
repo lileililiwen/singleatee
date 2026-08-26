@@ -14,6 +14,7 @@ using SoloEats.Domain;
 using SoloEats.DietEngine;
 using SoloEats.Importer;
 using SoloEats.Importer.Discovery;
+using SoloEats.Notifications;
 using SoloEats.Planner;
 using SoloEats.Importer.Scaling;
 using SoloEats.Infrastructure;
@@ -68,6 +69,15 @@ public partial class Program
         builder.Services.AddSingleton(sp => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<BillingOptions>>().Value);
         builder.Services.AddSingleton<IStripeGateway, StripeGateway>();
         builder.Services.AddScoped<BillingService>();
+        builder.Services.AddSoloEatsNotifications(o =>
+        {
+            o.Host = builder.Configuration["Email:Host"];
+            o.Port = builder.Configuration.GetValue<int?>("Email:Port") ?? 587;
+            o.UserName = builder.Configuration["Email:UserName"];
+            o.Password = builder.Configuration["Email:Password"];
+            o.FromAddress = builder.Configuration["Email:From"] ?? o.FromAddress;
+            o.PublicBaseUrl = builder.Configuration["App:PublicBaseUrl"] ?? o.PublicBaseUrl;
+        });
         builder.Services.AddSoloEatsDiscovery(
             o => o.DailyBudget = builder.Configuration.GetValue<int?>("Seo:DailyBudget") ?? 200,
             s =>
@@ -128,6 +138,7 @@ public partial class Program
         app.MapSeoEndpoints();
         app.MapBillingEndpoints();
         app.MapSummaryEndpoints();
+        app.MapNotificationEndpoints();
         app.MapRazorPages();
 
         // Nightly candidate-pool warm-up when a Hangfire server is configured (task 1.4).
@@ -138,6 +149,11 @@ public partial class Program
             // Nightly SEO discovery batch within the daily budget.
             RecurringJob.AddOrUpdate<RecipeDiscoveryService>("seo-discovery",
                 job => job.RunDailyBatchAsync(CancellationToken.None), Cron.Daily);
+            // Retention emails.
+            RecurringJob.AddOrUpdate<ExpiryDigestJob>("expiry-digest",
+                job => job.RunAsync(CancellationToken.None), Cron.Daily(8));
+            RecurringJob.AddOrUpdate<PlanReminderJob>("plan-reminders",
+                job => job.RunAsync(CancellationToken.None), Cron.Daily(15));
         }
 
         if (!string.IsNullOrEmpty(hangfireConnection))

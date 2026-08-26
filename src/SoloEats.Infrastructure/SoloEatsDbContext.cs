@@ -26,6 +26,8 @@ public class SoloEatsDbContext(DbContextOptions<SoloEatsDbContext> options)
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
     public DbSet<ProcessedWebhookEvent> ProcessedWebhookEvents => Set<ProcessedWebhookEvent>();
     public DbSet<UsageEvent> UsageEvents => Set<UsageEvent>();
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+    public DbSet<EmailLog> EmailLogs => Set<EmailLog>();
     public DbSet<MealPlan> MealPlans => Set<MealPlan>();
     public DbSet<PlannedMeal> PlannedMeals => Set<PlannedMeal>();
 

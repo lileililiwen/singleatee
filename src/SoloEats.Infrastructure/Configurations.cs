@@ -248,6 +248,30 @@ public class UsageEventConfiguration : IEntityTypeConfiguration<UsageEvent>
     }
 }
 
+public class NotificationPreferenceConfiguration : IEntityTypeConfiguration<NotificationPreference>
+{
+    public void Configure(EntityTypeBuilder<NotificationPreference> b)
+    {
+        b.HasKey(x => x.Id);
+        b.Property(x => x.UserId).HasMaxLength(64).IsRequired();
+        b.HasIndex(x => x.UserId).IsUnique();
+    }
+}
+
+public class EmailLogConfiguration : IEntityTypeConfiguration<EmailLog>
+{
+    public void Configure(EntityTypeBuilder<EmailLog> b)
+    {
+        b.HasKey(x => x.Id);
+        b.Property(x => x.UserId).HasMaxLength(64).IsRequired();
+        b.Property(x => x.TemplateKey).HasMaxLength(48).IsRequired();
+        b.Property(x => x.ToEmail).HasMaxLength(256).IsRequired();
+        b.Property(x => x.Status).HasMaxLength(16);
+        b.HasIndex(x => new { x.UserId, x.TemplateKey, x.DayMarker }).IsUnique();
+        b.HasIndex(x => new { x.UserId, x.CreatedAtUtc });
+    }
+}
+
 public class MealPlanConfiguration : IEntityTypeConfiguration<MealPlan>
 {
     public void Configure(EntityTypeBuilder<MealPlan> b)
