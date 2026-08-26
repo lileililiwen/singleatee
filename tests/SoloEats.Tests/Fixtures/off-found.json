@@ -1,0 +1,9 @@
+{
+  "status": 1,
+  "product": {
+    "product_name": "Müller Joghurt Erdbeere",
+    "brands": "Müller, Ehrmann AG",
+    "quantity": "150 g",
+    "categories_tags": ["en:dairies", "en:fermented-foods", "en:yogurts"]
+  }
+}

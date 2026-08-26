@@ -13,6 +13,8 @@ public static class DiscoveryServiceCollectionExtensions
 
         services.AddHttpClient("crawl");
         services.AddHttpClient<GoogleCustomSearchClient>();
+        services.AddHttpClient<OffClient>();
+        services.AddSingleton<IProductLookup>(sp => sp.GetRequiredService<OffClient>());
         services.AddSingleton<WebSearchOptions>(sp =>
             Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
                 .GetRequiredService<Microsoft.Extensions.Options.IOptions<WebSearchOptions>>(sp).Value);
@@ -22,6 +24,7 @@ public static class DiscoveryServiceCollectionExtensions
             Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
                 .GetRequiredService<Microsoft.Extensions.Options.IOptions<DiscoveryOptions>>(sp).Value);
         services.AddScoped<RecipeDiscoveryService>();
+        services.AddScoped<BarcodeLookupService>();
         return services;
     }
 }

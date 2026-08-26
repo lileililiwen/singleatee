@@ -739,6 +739,35 @@ namespace SoloEats.Infrastructure.Migrations
                     b.ToTable("ProcessedWebhookEvents");
                 });
 
+            modelBuilder.Entity("SoloEats.Domain.ProductLookupCache", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Barcode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset>("FetchedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Barcode")
+                        .IsUnique();
+
+                    b.ToTable("ProductLookupCaches");
+                });
+
             modelBuilder.Entity("SoloEats.Domain.ProfileBlacklistItem", b =>
                 {
                     b.Property<int>("Id")
@@ -966,6 +995,10 @@ namespace SoloEats.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Barcode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -974,6 +1007,9 @@ namespace SoloEats.Infrastructure.Migrations
 
                     b.Property<int>("IngredientId")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("IsUnresolvedName")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("Location")
                         .HasColumnType("integer");
@@ -987,6 +1023,8 @@ namespace SoloEats.Infrastructure.Migrations
                         .HasColumnType("character varying(64)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Barcode");
 
                     b.HasIndex("IngredientId");
 

@@ -40,6 +40,8 @@
     <h3 style="margin-top:0">Add item</h3>
     <div class="row">
       <input type="text" id="name" placeholder="ingredient (e.g. chicken breast)" style="flex:1" autocomplete="off">
+      <button id="scanBtn" class="secondary" title="Scan a product barcode">📷 Scan</button>
+      <input type="text" id="barcode" placeholder="barcode (EAN/UPC)" style="width:150px" inputmode="numeric">
       <input type="number" id="qty" placeholder="grams / ml" min="1" style="width:110px">
       <input type="date" id="expires">
       <select id="location">
@@ -49,6 +51,13 @@
         <option value="Pantry">Pantry</option>
       </select>
       <button id="addBtn">Add</button>
+    </div>
+    <div id="scanModal" hidden style="position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:9">
+      <div style="background:#fff;padding:1rem;border-radius:8px;text-align:center">
+        <video id="scanVideo" width="320" height="240" autoplay muted playsinline></video>
+        <p><small>Point at a product barcode (EAN/UPC)</small></p>
+        <button class="secondary" onclick="window.__stopScan()">Close</button>
+      </div>
     </div>
     <small>Quick add: <span id="recent"></span></small>
     <div id="suggest"></div>
@@ -112,6 +121,8 @@ async function loadAlerts() {
      </div>`).join('');
 }
 
+let pendingLookup = null; // {ingredientId, resolved}
+
 $('addBtn').onclick = async () => {
   status('');
   const body = {
@@ -119,12 +130,69 @@ $('addBtn').onclick = async () => {
     quantityGrams: Number($('qty').value),
     expiresOn: $('expires').value || null,
     location: $('location').value === 'Unknown' ? null : $('location').value,
+    barcode: $('barcode').value.trim() || null,
+    ingredientId: pendingLookup?.ingredientId ?? null,
+    markUnresolved: pendingLookup ? !pendingLookup.resolved : false,
   };
-  if (!body.ingredientName || !body.quantityGrams) { status('Name and quantity are required.'); return; }
+  if (!body.ingredientName && !body.barcode) { status('Name or barcode is required.'); return; }
+  if (!body.quantityGrams) { status('Quantity is required.'); return; }
+  if (!body.ingredientName) body.ingredientName = pendingLookup?.productName ?? body.barcode;
   const res = await api('/api/fridge', { method: 'POST', body: JSON.stringify(body) });
   if (!res.ok) { status((await res.json()).message ?? 'Add failed.'); return; }
-  $('name').value = ''; $('qty').value = ''; $('expires').value = '';
+  $('name').value = ''; $('qty').value = ''; $('expires').value = ''; $('barcode').value = '';
+  pendingLookup = null;
   await load();
+};
+
+// Barcode lookup: prefill name/quantity from Open Food Facts.
+async function lookupBarcode(code) {
+  code = (code || '').replace(/\D/g, '');
+  if (![8, 12, 13, 14].includes(code.length)) { status('Barcode must be 8/12/13/14 digits.'); return; }
+  status('Looking up ' + code + '…');
+  const res = await api(`/api/fridge/lookup?barcode=${code}`);
+  if (res.status === 404) { status('Not in Open Food Facts — fill in the details manually.'); return; }
+  if (!res.ok) { status('Lookup failed.'); return; }
+  const r = await res.json();
+  pendingLookup = { ingredientId: r.ingredientId, resolved: r.resolved, productName: r.productName };
+  $('name').value = r.productName;
+  if (r.suggestedGrams) $('qty').value = Math.round(r.suggestedGrams);
+  status(`Found: ${r.productName}${r.brand ? ' (' + r.brand + ')' : ''}` +
+         (r.resolved ? '' : ' — new item, will be reviewed') +
+         ' · Product data © Open Food Facts contributors');
+}
+$('barcode').addEventListener('change', () => lookupBarcode($('barcode').value));
+$('barcode').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupBarcode($('barcode').value); });
+
+// Camera scanning via BarcodeDetector where supported.
+let scanStream = null;
+if (!('BarcodeDetector' in window)) $('scanBtn').style.display = 'none';
+$('scanBtn').onclick = async () => {
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    $('scanVideo').srcObject = scanStream;
+    $('scanModal').hidden = false;
+    const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
+    const tick = async () => {
+      if ($('scanModal').hidden) return;
+      try {
+        const codes = await detector.detect($('scanVideo'));
+        if (codes.length) {
+          const code = codes[0].rawValue;
+          window.__stopScan();
+          $('barcode').value = code;
+          await lookupBarcode(code);
+          return;
+        }
+      } catch {}
+      requestAnimationFrame(tick);
+    };
+    tick();
+  } catch { status('Camera unavailable — enter the barcode manually.'); }
+};
+window.__stopScan = () => {
+  $('scanModal').hidden = true;
+  scanStream?.getTracks().forEach(t => t.stop());
+  scanStream = null;
 };
 
 // Search-as-you-type over the ingredient taxonomy.

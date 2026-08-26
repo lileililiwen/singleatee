@@ -248,6 +248,27 @@ public class UsageEventConfiguration : IEntityTypeConfiguration<UsageEvent>
     }
 }
 
+public class StockItemConfigurationUpdate : IEntityTypeConfiguration<StockItem>
+{
+    public void Configure(EntityTypeBuilder<StockItem> b)
+    {
+        // Barcode + unresolved-name flag (barcode-entry change).
+        b.Property(x => x.Barcode).HasMaxLength(20);
+        b.HasIndex(x => x.Barcode);
+    }
+}
+
+public class ProductLookupCacheConfiguration : IEntityTypeConfiguration<ProductLookupCache>
+{
+    public void Configure(EntityTypeBuilder<ProductLookupCache> b)
+    {
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Barcode).HasMaxLength(20).IsRequired();
+        b.HasIndex(x => x.Barcode).IsUnique();
+        b.Property(x => x.PayloadJson).HasMaxLength(4_096);
+    }
+}
+
 public class NotificationPreferenceConfiguration : IEntityTypeConfiguration<NotificationPreference>
 {
     public void Configure(EntityTypeBuilder<NotificationPreference> b)

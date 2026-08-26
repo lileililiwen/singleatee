@@ -39,5 +39,25 @@ public class StockItem
 
     public StockLocation Location { get; set; } = StockLocation.Unknown;
 
+    /// <summary>EAN/UPC barcode when added via scan/lookup; null for manual entries.</summary>
+    public string? Barcode { get; set; }
+
+    /// <summary>
+    /// True when the display name failed taxonomy resolution (e.g., an OFF product name
+    /// with no canonical match). The item still stocks but is flagged for review.
+    /// </summary>
+    public bool IsUnresolvedName { get; set; }
+
     public DateTimeOffset CreatedAtUtc { get; set; } = DateTimeOffset.UtcNow;
+}
+
+/// <summary>Cached Open Food Facts lookup (30-day TTL) keyed by barcode.</summary>
+public class ProductLookupCache
+{
+    public long Id { get; set; }
+    public string Barcode { get; set; } = default!;
+
+    /// <summary>Serialized OffProduct payload.</summary>
+    public string PayloadJson { get; set; } = default!;
+    public DateTimeOffset FetchedAtUtc { get; set; } = DateTimeOffset.UtcNow;
 }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SoloEats.Domain;
 using SoloEats.DietEngine;
+using SoloEats.Importer.Discovery;
 using SoloEats.Infrastructure;
 
 namespace SoloEats.Api;
@@ -17,6 +18,20 @@ public static class FridgeEndpoints
         fridge.MapDelete("/{id:int}", DeleteAsync);
         fridge.MapPost("/consume", ConsumeAsync);
         fridge.MapGet("/conflicts", ConflictsAsync);
+        fridge.MapGet("/lookup", LookupBarcodeAsync);
+    }
+
+    /// <summary>Barcode → product candidate (Open Food Facts, cached). Null when unknown.</summary>
+    private static async Task<IResult> LookupBarcodeAsync(
+        string barcode,
+        BarcodeLookupService lookups)
+    {
+        var result = await lookups.LookupAsync(barcode);
+        return result is null
+            ? Results.NotFound(new { error = "unknown_barcode", message = "Product not found in Open Food Facts — add it manually." })
+            : Results.Ok(new BarcodeLookupResponse(
+                result.Barcode, result.ProductName, result.Brand, result.SuggestedGrams,
+                result.IngredientId, result.CanonicalName, result.Resolved));
     }
 
     private static async Task<IResult> ListAsync(IUserContext userContext, SoloEatsDbContext db)
@@ -52,22 +67,45 @@ public static class FridgeEndpoints
         if (request.QuantityGrams <= 0)
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["quantityGrams"] = ["Quantity must be positive."] });
 
-        var resolution = resolver.Resolve(request.IngredientName);
-        if (resolution.Unresolved)
-            return Results.Json(new { error = "unknown_ingredient", message = $"Could not resolve '{request.IngredientName}'." }, statusCode: 422);
+        int ingredientId;
+        string displayName;
+        var unresolved = false;
+
+        if (request.IngredientId is { } directId)
+        {
+            // Barcode path: the lookup already created/linked the canonical ingredient.
+            var ingredient = await db.Ingredients.FirstOrDefaultAsync(i => i.Id == directId);
+            if (ingredient is null)
+                return Results.Json(new { error = "unknown_ingredient", message = "Unknown ingredient reference." }, statusCode: 422);
+            ingredientId = directId;
+            displayName = ingredient.CanonicalName;
+            // The lookup response reports whether the product matched the seeded taxonomy.
+            unresolved = request.Barcode != null && request.MarkUnresolved;
+        }
+        else
+        {
+            var resolution = resolver.Resolve(request.IngredientName);
+            if (resolution.Unresolved)
+                return Results.Json(new { error = "unknown_ingredient", message = $"Could not resolve '{request.IngredientName}'." }, statusCode: 422);
+            ingredientId = resolution.IngredientId!.Value;
+            displayName = resolution.CanonicalName!;
+        }
 
         var item = new StockItem
         {
             UserId = userContext.UserId!,
-            IngredientId = resolution.IngredientId!.Value,
+            IngredientId = ingredientId,
             Quantity = request.QuantityGrams,
             ExpiresOn = request.ExpiresOn,
             Location = request.Location ?? StockLocation.Unknown,
+            Barcode = string.IsNullOrWhiteSpace(request.Barcode) ? null : request.Barcode.Trim(),
+            IsUnresolvedName = unresolved,
         };
         db.StockItems.Add(item);
         await db.SaveChangesAsync();
         return Results.Created($"/api/fridge/{item.Id}", new StockItemResponse(
-            item.Id, item.IngredientId, resolution.CanonicalName!, item.Quantity, item.ExpiresOn, item.Location,
+            item.Id, item.IngredientId, displayName,
+            item.Quantity, item.ExpiresOn, item.Location,
             ExpiryBuckets.Classify(item.ExpiresOn, DateOnly.FromDateTime(DateTime.UtcNow)).ToString()));
     }
 
@@ -188,10 +226,14 @@ public static class FridgeEndpoints
     }
 }
 
-public sealed record AddStockItemRequest(string IngredientName, double QuantityGrams, DateOnly? ExpiresOn, StockLocation? Location);
+public sealed record AddStockItemRequest(string IngredientName, double QuantityGrams, DateOnly? ExpiresOn, StockLocation? Location, string? Barcode = null, int? IngredientId = null, bool MarkUnresolved = false);
 public sealed record UpdateStockItemRequest(double? QuantityGrams, DateOnly? ExpiresOn, StockLocation? Location);
 public sealed record ConsumeRequest(int IngredientId, double Grams);
 public sealed record ConsumeResponse(double Consumed, double Shortfall);
 public sealed record StockItemResponse(int Id, int IngredientId, string CanonicalName, double QuantityGrams, DateOnly? ExpiresOn, StockLocation Location, string ExpiryBucket);
 public sealed record FridgeListResponse(IReadOnlyList<StockItemResponse> Items, IReadOnlyList<string> Recent);
 public sealed record ConflictAlertResponse(int StockItemId, string CanonicalName, double QuantityGrams, string Severity, string Reason, string Guidance);
+
+public sealed record BarcodeLookupResponse(
+    string Barcode, string ProductName, string? Brand, double? SuggestedGrams,
+    int? IngredientId, string? CanonicalName, bool Resolved);

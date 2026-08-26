@@ -1,0 +1,9 @@
+{
+  "status": 1,
+  "product": {
+    "product_name": "Mystery Sauce",
+    "brands": "Acme",
+    "quantity": "one bottle",
+    "categories_tags": ["en:sauces"]
+  }
+}
