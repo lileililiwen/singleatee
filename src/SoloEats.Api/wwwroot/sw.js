@@ -1,7 +1,7 @@
 // SoloEats service worker: precache the static shell; API calls always hit the network.
-const CACHE = 'soloates-shell-v1';
+const CACHE = 'soloates-shell-v2';
 const SHELL = [
-  '/', '/home', '/shell.css', '/layout.js',
+  '/', '/home', '/shell.css', '/layout.js', '/icons.js', '/toast.js', '/validate.js',
   '/settings.html', '/import.html', '/fridge.html', '/planner.html', '/dashboard.html',
   '/manifest.webmanifest', '/icons/icon.svg',
 ];

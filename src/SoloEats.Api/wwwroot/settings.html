@@ -7,79 +7,79 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <title>SoloEats — Diet Profile</title>
 <style>
-  :root { --accent: #2f7d5c; --border: #ddd; --bg: #fafaf8; }
-  * { box-sizing: border-box; }
-  body { font-family: system-ui, sans-serif; margin: 0; background: var(--bg); color: #222; }
-  main { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
-  h1 { font-size: 1.4rem; }
-  fieldset { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1.25rem; padding: 1rem; }
-  legend { font-weight: 600; padding: 0 .4rem; }
-  label { display: block; margin: .35rem 0; cursor: pointer; }
-  input[type=number], select, input[type=text] { width: 100%; padding: .5rem; border: 1px solid var(--border); border-radius: 6px; }
-  button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: .6rem 1.2rem; font-size: 1rem; cursor: pointer; }
-  button.secondary { background: #888; }
-  ul#blacklist { list-style: none; padding: 0; }
-  ul#blacklist li { display: flex; justify-content: space-between; align-items: center; padding: .35rem 0; border-bottom: 1px solid var(--border); }
-  #status { min-height: 1.4em; margin-top: .75rem; color: #a33; }
-  .row { display: flex; gap: .5rem; }
+  fieldset { border:1px solid var(--color-border); border-radius:var(--radius-lg); margin-bottom:var(--space-5); padding:var(--space-4); }
+  legend { font-weight:600; padding:0 var(--space-2); }
+  #status { min-height:1.4em; margin-top:var(--space-3); color:var(--color-error); }
 </style>
 </head>
 <body>
 <main>
   <h1>Your diet profile</h1>
-  <p>Set this up once — every feature adapts to it.</p>
+  <p>Set this up once &mdash; every feature adapts to it.</p>
 
-  <fieldset id="auth">
-    <legend>Sign in</legend>
-    <input type="text" id="email" placeholder="email" autocomplete="username">
-    <div class="row" style="margin:.5rem 0">
-      <input type="password" id="password" placeholder="password (min 8 chars)" autocomplete="current-password">
-    </div>
-    <button id="register">Create account</button>
-    <button id="login" class="secondary">Sign in</button>
-  </fieldset>
+  <form id="authForm" data-validate>
+    <fieldset id="auth">
+      <legend>Sign in</legend>
+      <div class="field">
+        <label class="field-label" for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="username" data-validate="required:email" data-label="Email">
+      </div>
+      <div class="field">
+        <label class="field-label" for="password">Password</label>
+        <input type="password" id="password" placeholder="min 8 chars" autocomplete="current-password" data-validate="required:password" data-label="Password">
+      </div>
+      <div class="flex gap-2 mt-2">
+        <button type="button" id="register">Create account</button>
+        <button type="button" id="login" class="secondary">Sign in</button>
+      </div>
+    </fieldset>
+  </form>
 
-  <form id="profileForm" hidden>
+  <form id="profileForm" data-validate hidden>
     <fieldset>
       <legend>Dietary pattern</legend>
-      <label><input type="radio" name="mode" value="Standard"> Standard</label>
-      <label><input type="radio" name="mode" value="Mediterranean"> Mediterranean</label>
-      <label><input type="radio" name="mode" value="Keto"> Keto</label>
-      <label><input type="radio" name="mode" value="Vegetarian"> Vegetarian</label>
-      <label><input type="radio" name="mode" value="Vegan"> Vegan</label>
-      <label><input type="radio" name="mode" value="GlutenFree"> Gluten-free</label>
-      <label><input type="radio" name="mode" value="LowFodmap"> Low-FODMAP</label>
+      <div class="field">
+        <label><input type="radio" name="mode" value="Standard"> Standard</label>
+        <label><input type="radio" name="mode" value="Mediterranean"> Mediterranean</label>
+        <label><input type="radio" name="mode" value="Keto"> Keto</label>
+        <label><input type="radio" name="mode" value="Vegetarian"> Vegetarian</label>
+        <label><input type="radio" name="mode" value="Vegan"> Vegan</label>
+        <label><input type="radio" name="mode" value="GlutenFree"> Gluten-free</label>
+        <label><input type="radio" name="mode" value="LowFodmap"> Low-FODMAP</label>
+      </div>
     </fieldset>
 
     <fieldset>
       <legend>Goals</legend>
-      <label>Daily calorie target (kcal, optional)
-        <input type="number" id="calories" min="800" max="6000" placeholder="e.g. 1800">
-      </label>
-      <label>Preference
+      <div class="field">
+        <label class="field-label" for="calories">Daily calorie target (kcal, optional)</label>
+        <input type="number" id="calories" min="800" max="6000" placeholder="e.g. 1800" data-validate="range:800:6000" data-label="Calorie target">
+      </div>
+      <div class="field">
+        <label class="field-label" for="preference">Preference</label>
         <select id="preference">
           <option value="None">No preference</option>
           <option value="HighProtein">High protein</option>
           <option value="FatLoss">Fat loss</option>
           <option value="Maintenance">Maintenance</option>
         </select>
-      </label>
+      </div>
     </fieldset>
 
     <fieldset>
-      <legend>Foods to avoid (allergies & dislikes)</legend>
-      <ul id="blacklist"></ul>
-      <div class="row">
-        <input type="text" id="avoidInput" placeholder="e.g. peanuts">
+      <legend>Foods to avoid (allergies &amp; dislikes)</legend>
+      <ul id="blacklist" style="list-style:none;padding:0"></ul>
+      <div class="flex gap-2">
+        <input type="text" id="avoidInput" placeholder="e.g. peanuts" data-validate="required" data-label="Ingredient name" style="flex:1">
         <button type="button" id="addAvoid">Add</button>
       </div>
     </fieldset>
 
     <fieldset>
       <legend>Custom diet modes <small>(Pro)</small></legend>
-      <ul id="customList"></ul>
-      <div class="row">
-        <input type="text" id="customName" placeholder="e.g. Pescatarian">
+      <ul id="customList" style="list-style:none;padding:0"></ul>
+      <div class="flex gap-2">
+        <input type="text" id="customName" placeholder="e.g. Pescatarian" data-validate="required" data-label="Mode name" style="flex:1">
         <button type="button" id="createCustom">Create</button>
       </div>
       <div id="customDetail"></div>
@@ -87,12 +87,15 @@
 
     <button type="submit">Save profile</button>
   </form>
-  <p id="status"></p>
+  <p id="status" aria-live="assertive"></p>
 </main>
 
+<script src="/icons.js"></script>
+<script src="/toast.js"></script>
+<script src="/validate.js"></script>
 <script type="module">
 const $ = (id) => document.getElementById(id);
-const status = (msg) => $('status').textContent = msg;
+const status = (msg) => { $('status').textContent = msg; };
 let token = localStorage.getItem('token');
 
 async function api(path, options = {}) {
@@ -118,9 +121,10 @@ function authBody() {
 async function authenticate(endpoint) {
   status('');
   const res = await api(`/api/auth/${endpoint}`, { method: 'POST', body: authBody() });
-  if (!res.ok) { status('Sign-in failed (check email/password).'); return; }
+  if (!res.ok) { toast.show('Sign-in failed (check email/password).', 'error'); return; }
   token = (await res.json()).token;
   localStorage.setItem('token', token);
+  toast.show('Signed in!', 'success');
   await loadProfile();
 }
 
@@ -130,7 +134,7 @@ $('login').onclick = () => authenticate('login');
 async function loadProfile() {
   const res = await api('/api/me/profile');
   if (res.status === 409 || res.status === 404) { showOnboarding(); return; }
-  if (!res.ok) { status('Could not load profile.'); return; }
+  if (!res.ok) { toast.show('Could not load profile.', 'error'); return; }
   const p = await res.json();
   document.querySelector(`input[name=mode][value="${p.mode}"]`).checked = true;
   $('preference').value = p.preference;
@@ -145,11 +149,11 @@ function showOnboarding() {
   $('auth').hidden = true;
 }
 
-$('profileForm').onsubmit = async (e) => {
+$('profileForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   status('');
   const mode = document.querySelector('input[name=mode]:checked')?.value;
-  if (!mode) { status('Pick a dietary pattern.'); return; }
+  if (!mode) { toast.show('Pick a dietary pattern.', 'error'); return; }
   const res = await api('/api/me/profile', {
     method: 'PUT',
     body: JSON.stringify({
@@ -160,11 +164,11 @@ $('profileForm').onsubmit = async (e) => {
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    status(body.message || body.reason || 'Save failed.');
+    toast.show(body.message || body.reason || 'Save failed.', 'error');
     return;
   }
-  status('Saved.');
-};
+  toast.show('Profile saved.', 'success');
+});
 
 async function loadBlacklist() {
   const res = await api('/api/me/blacklist');
@@ -173,10 +177,13 @@ async function loadBlacklist() {
   $('blacklist').innerHTML = '';
   for (const item of items) {
     const li = document.createElement('li');
+    li.className = 'item-row';
+    li.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--color-border)';
     li.append(Object.assign(document.createElement('span'), { textContent: item.canonicalName }));
-    const btn = Object.assign(document.createElement('button'), { textContent: 'Remove', className: 'secondary' });
+    const btn = Object.assign(document.createElement('button'), { textContent: 'Remove', className: 'secondary btn-sm' });
     btn.onclick = async () => {
       await api(`/api/me/blacklist/${item.id}`, { method: 'DELETE' });
+      toast.show(`Removed ${item.canonicalName}.`, 'success');
       await loadBlacklist();
     };
     li.append(btn);
@@ -191,69 +198,75 @@ $('addAvoid').onclick = async () => {
   const res = await api('/api/me/blacklist', { method: 'POST', body: JSON.stringify({ ingredientName: name }) });
   if (res.status === 422) {
     const body = await res.json();
-    status(`${body.message} Did you mean: ${body.suggestions.join(', ') || '—'}?`);
+    toast.show(`${body.message} Try: ${body.suggestions.join(', ') || '\u2014'}`, 'info');
     return;
   }
-  if (res.status === 409) { status('Already on your blacklist.'); return; }
+  if (res.status === 409) { toast.show('Already on your blacklist.', 'info'); return; }
   $('avoidInput').value = '';
+  toast.show(`Added ${name} to blacklist.`, 'success');
   await loadBlacklist();
 };
 
 if (token) { loadProfile().catch(() => {}); loadCustom().catch(() => {}); }
 
-// --- Custom diet modes ---
+// Custom diet modes
 async function loadCustom() {
   const items = await (await api('/api/diets/custom')).json();
   $('customList').innerHTML = items.map(i =>
-    `<li>${i.name} · ${i.ruleCount} rule(s) · v${i.version}<span class="row">` +
-    `<button onclick="window.__editCustom(${i.id},'${i.name.replace(/'/g,"\'")}')">Edit</button>` +
-    `<button onclick="window.__activateCustom(${i.id})">Activate</button>` +
-    `<button class="secondary" onclick="window.__delCustom(${i.id})">Delete</button>` +
-    `</span></li>`).join('') || '<li>No custom modes yet.</li>';
+    `<li style="display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--color-border)">${i.name} &middot; ${i.ruleCount} rule(s) &middot; v${i.version}<span class="flex gap-2">
+    <button class="btn-sm" onclick="window.__editCustom(${i.id},'${i.name.replace(/'/g,"\'")}')">Edit</button>
+    <button class="btn-sm" onclick="window.__activateCustom(${i.id})">Activate</button>
+    <button class="secondary btn-sm" onclick="window.__delCustom(${i.id})">Delete</button>
+    </span></li>`).join('') || '<li>No custom modes yet.</li>';
 }
 $('createCustom').onclick = async () => {
   const name = $('customName').value.trim();
   if (!name) return;
   const res = await api('/api/diets/custom', { method: 'POST', body: JSON.stringify({ name }) });
-  status(res.ok ? 'Custom mode created.' : (await res.json()).message ?? 'Create failed.');
+  if (res.ok) toast.show('Custom mode created.', 'success');
+  else toast.show((await res.json()).message ?? 'Create failed.', 'error');
   $('customName').value = '';
   await loadCustom();
 };
 window.__editCustom = async (id, name) => {
   const detail = await (await api('/api/diets/custom/' + id)).json();
-  let html = '<h4>' + detail.name + ' (v' + detail.version + ')</h4><table><tr><th>Kind</th><th>Target</th><th>Threshold g</th><th>Reason</th><th></th></tr>';
+  let html = `<h4>${detail.name} (v${detail.version})</h4><table style="width:100%"><tr><th>Kind</th><th>Target</th><th>Threshold</th><th>Reason</th><th></th></tr>`;
   for (const r of detail.rules || []) {
-    html += '<tr><td>' + r.kind + '</td><td>' + (r.ingredientId ?? r.category ?? '') + '</td><td>' + (r.thresholdGrams ?? '') + '</td><td>' + r.reason + '</td><td><button class="secondary" onclick="window.__delRule(' + id + ',' + r.id + ')">Delete</button></td></tr>';
+    html += `<tr><td>${r.kind}</td><td>${r.ingredientId ?? r.category ?? ''}</td><td>${r.thresholdGrams ?? ''}</td><td>${r.reason}</td><td><button class="secondary btn-sm" onclick="window.__delRule(${id},${r.id})">Delete</button></td></tr>`;
   }
-  html += '</table><div class="row">' +
-    '<select id="ruleKind"><option value="Blacklist">Blacklist</option><option value="Whitelist">Whitelist</option><option value="Limit">Limit</option></select>' +
-    '<input type="text" id="ruleIngredient" placeholder="ingredient name">' +
-    '<select id="ruleCategory"><option value="">(or category)</option>' +
-    ['Meat','Staple','Vegetable','Fruit','Dairy','Fat','Spice','Seasoning','Sweetener','Additive'].map(c=>'<option>'+c+'</option>').join('') +
-    '</select>' +
-    '<input type="number" id="ruleGrams" placeholder="threshold g (limit)">' +
-    '<input type="text" id="ruleReason" placeholder="reason">' +
-    '<button id="addRuleBtn">Add rule</button></div>';
+  html += `</table><div class="flex gap-2 mt-2" style="flex-wrap:wrap">
+    <select id="ruleKind"><option value="Blacklist">Blacklist</option><option value="Whitelist">Whitelist</option><option value="Limit">Limit</option></select>
+    <input type="text" id="ruleIngredient" placeholder="ingredient name" style="flex:1;min-width:120px">
+    <select id="ruleCategory"><option value="">(or category)</option>
+    ${['Meat','Staple','Vegetable','Fruit','Dairy','Fat','Spice','Seasoning','Sweetener','Additive'].map(c=>'<option>'+c+'</option>').join('')}
+    </select>
+    <input type="number" id="ruleGrams" placeholder="threshold g" style="width:100px">
+    <input type="text" id="ruleReason" placeholder="reason" style="flex:1;min-width:100px">
+    <button id="addRuleBtn">Add rule</button></div>`;
   $('customDetail').innerHTML = html;
   $('addRuleBtn').onclick = async () => {
     const body = { kind: $('ruleKind').value, ingredientName: $('ruleIngredient').value.trim() || null,
       category: $('ruleCategory').value || null, thresholdGrams: Number($('ruleGrams').value) || null, reason: $('ruleReason').value };
     const res = await api('/api/diets/custom/' + id + '/rules', { method: 'POST', body: JSON.stringify(body) });
-    status(res.ok ? 'Rule added.' : (await res.json()).message ?? 'Add failed.');
+    if (res.ok) toast.show('Rule added.', 'success');
+    else toast.show((await res.json()).message ?? 'Add failed.', 'error');
     await window.__editCustom(id, name);
   };
 };
 window.__activateCustom = async (id) => {
   const res = await api('/api/diets/custom/' + id + '/activate', { method: 'POST' });
-  status(res.ok ? 'Activated.' : (await res.json()).message ?? 'Activate failed.');
+  if (res.ok) toast.show('Activated.', 'success');
+  else toast.show((await res.json()).message ?? 'Activate failed.', 'error');
 };
 window.__delCustom = async (id) => {
   if (!confirm('Delete this custom mode?')) return;
   await api('/api/diets/custom/' + id, { method: 'DELETE' });
+  toast.show('Deleted.', 'success');
   await loadCustom();
 };
 window.__delRule = async (mid, rid) => {
   await api('/api/diets/custom/' + mid + '/rules/' + rid, { method: 'DELETE' });
+  toast.show('Rule removed.', 'success');
   await window.__editCustom(mid, document.querySelector('#customDetail h4')?.textContent.split(' (')[0] || '');
 };
 </script>

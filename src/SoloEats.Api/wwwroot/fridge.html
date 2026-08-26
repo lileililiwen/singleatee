@@ -7,66 +7,87 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <title>SoloEats — My Fridge</title>
 <style>
-  :root { --accent:#2f7d5c; --border:#ddd; --bg:#fafaf8; }
-  * { box-sizing:border-box; }
-  body { font-family:system-ui,sans-serif; margin:0; background:var(--bg); color:#222; }
-  main { max-width:720px; margin:2rem auto; padding:0 1rem; }
-  h1 { font-size:1.4rem; }
-  .card { background:#fff; border:1px solid var(--border); border-radius:8px; padding:1rem; margin-top:1rem; }
-  input, select { padding:.5rem; border:1px solid var(--border); border-radius:6px; }
-  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:.45rem .9rem; cursor:pointer; }
-  button.secondary { background:#888; }
-  ul { list-style:none; padding:0; margin:.4rem 0; }
-  li { display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.4rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap; }
-  .badge { font-size:.75rem; padding:.15rem .5rem; border-radius:99px; color:#fff; }
-  .b-Expired { background:#a33; } .b-Critical { background:#c60; } .b-Soon { background:#b8860b; }
-  .b-Ok { background:var(--accent); } .b-None { background:#999; }
-  .alert { border-left:4px solid #a33; background:#fdecec; padding:.5rem .75rem; margin:.4rem 0; border-radius:4px; }
-  .alert.info { border-color:#b8860b; background:#fff7e6; }
-  .row { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
-  small { color:#666; }
-  a { color:var(--accent); }
+  .fridge-form { display:grid; grid-template-columns:1fr auto auto; gap:var(--space-2); align-items:end; }
+  @media(max-width:768px) { .fridge-form { grid-template-columns:1fr; } }
+  .item-row { display:flex; justify-content:space-between; align-items:center; gap:var(--space-2); padding:var(--space-2) 0; border-bottom:1px solid var(--color-border); flex-wrap:wrap; }
+  .item-info { display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap; }
+  .item-actions { display:flex; gap:var(--space-2); }
+  .suggest { display:flex; gap:var(--space-2); flex-wrap:wrap; margin-top:var(--space-2); }
+  .suggest a { font-size:.85rem; }
+  .empty-state { text-align:center; padding:var(--space-8); color:var(--color-text-muted); }
+  .empty-state p { margin:var(--space-2) 0 var(--space-4); }
 </style>
 </head>
 <body>
 <main>
   <h1>My fridge</h1>
-  <p>Track what you have — meal plans use it up first so nothing goes to waste.</p>
-  <p><a href="/import.html">Import recipe</a> · <a href="/settings.html">Diet profile</a></p>
+  <p>Track what you have &mdash; meal plans use it up first so nothing goes to waste.</p>
+  <p><a href="/import.html">Import recipe</a> &middot; <a href="/settings.html">Diet profile</a></p>
 
-  <div id="alerts"></div>
+  <div id="alerts" aria-live="polite"></div>
 
   <div class="card">
     <h3 style="margin-top:0">Add item</h3>
-    <div class="row">
-      <input type="text" id="name" placeholder="ingredient (e.g. chicken breast)" style="flex:1" autocomplete="off">
-      <button id="scanBtn" class="secondary" title="Scan a product barcode">📷 Scan</button>
-      <input type="text" id="barcode" placeholder="barcode (EAN/UPC)" style="width:150px" inputmode="numeric">
-      <input type="number" id="qty" placeholder="grams / ml" min="1" style="width:110px">
-      <input type="date" id="expires">
-      <select id="location">
-        <option value="Unknown">—</option>
-        <option value="Fridge">Fridge</option>
-        <option value="Freezer">Freezer</option>
-        <option value="Pantry">Pantry</option>
-      </select>
-      <button id="addBtn">Add</button>
+    <div class="fridge-form">
+      <div>
+        <label class="field-label" for="name">Ingredient</label>
+        <input type="text" id="name" placeholder="e.g. chicken breast" autocomplete="off" aria-describedby="name-suggest">
+      </div>
+      <div>
+        <label class="field-label" for="qty">Grams / ml</label>
+        <input type="number" id="qty" min="1" style="width:110px" inputmode="numeric">
+      </div>
+      <div>
+        <label class="field-label" for="expires">Expires</label>
+        <input type="date" id="expires">
+      </div>
     </div>
-    <div id="scanModal" hidden style="position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:9">
-      <div style="background:#fff;padding:1rem;border-radius:8px;text-align:center">
+    <div class="flex gap-2 mt-2" style="flex-wrap:wrap">
+      <div style="flex:1;min-width:120px">
+        <label class="field-label" for="barcode">Barcode (optional)</label>
+        <input type="text" id="barcode" placeholder="EAN/UPC" inputmode="numeric" style="width:150px">
+      </div>
+      <div>
+        <label class="field-label" for="location">Location</label>
+        <select id="location">
+          <option value="Unknown">Where</option>
+          <option value="Fridge">Fridge</option>
+          <option value="Freezer">Freezer</option>
+          <option value="Pantry">Pantry</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:var(--space-2);align-items:end">
+        <button id="scanBtn" class="secondary" aria-label="Scan product barcode">
+          <span id="scanIcon"></span> Scan
+        </button>
+        <button id="addBtn">Add</button>
+      </div>
+    </div>
+    <div id="scanModal" class="modal-backdrop" hidden>
+      <div class="modal" style="text-align:center">
         <video id="scanVideo" width="320" height="240" autoplay muted playsinline></video>
         <p><small>Point at a product barcode (EAN/UPC)</small></p>
         <button class="secondary" onclick="window.__stopScan()">Close</button>
       </div>
     </div>
     <small>Quick add: <span id="recent"></span></small>
-    <div id="suggest"></div>
+    <div id="suggest" class="suggest" aria-live="polite"></div>
   </div>
 
-  <div class="card"><ul id="items"></ul></div>
-  <p id="status"></p>
+  <div class="card" id="items-card">
+    <ul id="items" style="list-style:none;padding:0;margin:0"></ul>
+  </div>
+
+  <div id="empty-state" class="empty-state" hidden>
+    <p>Your fridge is empty &mdash; add what you have so meal plans use it up first.</p>
+    <button onclick="document.getElementById('name').focus()">Add item</button>
+  </div>
+
+  <p id="status" aria-live="polite"></p>
 </main>
 
+<script src="/icons.js"></script>
+<script src="/toast.js"></script>
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const status = (m) => $('status').textContent = m;
@@ -77,19 +98,20 @@ async function api(path, options = {}) {
     ...options,
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   });
-  if (res.status === 409) location.href = '/settings.html'; // onboarding gate
+  if (res.status === 409) location.href = '/settings.html';
   return res;
 }
 
 function requireAuth() {
   if (token) return true;
-  status('Sign in at the settings page first.');
+  toast.show('Sign in at the settings page first.', 'error');
   return false;
 }
 
-async function load() {
-  await Promise.all([loadItems(), loadAlerts()]);
-}
+// Set scan icon
+if (window.icons) $('scanIcon').innerHTML = icons.get('camera', 16);
+
+async function load() { await Promise.all([loadItems(), loadAlerts()]); }
 
 async function loadItems() {
   const data = await (await api('/api/fridge')).json();
@@ -100,28 +122,33 @@ async function loadItems() {
   let html = '';
   for (const bucket of order) {
     for (const item of byBucket[bucket] ?? []) {
-      html += `<li>
-        <span><b>${item.canonicalName}</b> · ${Math.round(item.quantityGrams)} ${item.location !== 'Unknown' ? item.location.toLowerCase() : ''}
-        <span class="badge b-${item.expiryBucket}">${item.expiryBucket}${item.expiresOn ? ' ' + item.expiresOn : ''}</span></span>
-        <span class="row">
-          <button class="secondary" onclick="window.__consume(${item.ingredientId}, '${item.canonicalName}')">Cooked some</button>
-          <button class="secondary" onclick="window.__remove(${item.id})">Remove</button>
-        </span></li>`;
+      const badgeClass = bucket === 'Expired' ? 'badge-error' : bucket === 'Critical' ? 'badge-error' : bucket === 'Soon' ? 'badge-warning' : 'badge-success';
+      html += `<li class="item-row">
+        <div class="item-info">
+          <b>${item.canonicalName}</b> &middot; ${Math.round(item.quantityGrams)} ${item.location !== 'Unknown' ? item.location.toLowerCase() : ''}
+          <span class="badge ${badgeClass}">${item.expiryBucket}${item.expiresOn ? ' ' + item.expiresOn : ''}</span>
+        </div>
+        <div class="item-actions">
+          <button class="secondary btn-sm" onclick="window.__consume(${item.ingredientId}, '${item.canonicalName}')">Cooked some</button>
+          <button class="secondary btn-sm" onclick="window.__remove(${item.id})" aria-label="Remove ${item.canonicalName}">Remove</button>
+        </div></li>`;
     }
   }
-  $('items').innerHTML = html || '<li>Fridge is empty — add what you have.</li>';
-  $('recent').innerHTML = (data.recent ?? []).map(n => `<a href="#" onclick="window.__quick('${n}');return false">${n}</a>`).join(', ') || '—';
+  $('items').innerHTML = html || '';
+  $('items-card').hidden = !html;
+  $('empty-state').hidden = !!html;
+  $('recent').innerHTML = (data.recent ?? []).map(n => `<a href="#" onclick="window.__quick('${n}');return false">${n}</a>`).join(', ') || '\u2014';
 }
 
 async function loadAlerts() {
   const alerts = await (await api('/api/fridge/conflicts')).json();
   $('alerts').innerHTML = alerts.map(a =>
-    `<div class="alert ${a.severity === 'NonCompliant' ? '' : 'info'}">
+    `<div class="alert ${a.severity === 'NonCompliant' ? '' : 'alert-info'}">
        <b>${a.canonicalName}</b>: ${a.reason}<br><small>${a.guidance}</small>
      </div>`).join('');
 }
 
-let pendingLookup = null; // {ingredientId, resolved}
+let pendingLookup = null;
 
 $('addBtn').onclick = async () => {
   status('');
@@ -134,36 +161,35 @@ $('addBtn').onclick = async () => {
     ingredientId: pendingLookup?.ingredientId ?? null,
     markUnresolved: pendingLookup ? !pendingLookup.resolved : false,
   };
-  if (!body.ingredientName && !body.barcode) { status('Name or barcode is required.'); return; }
-  if (!body.quantityGrams) { status('Quantity is required.'); return; }
+  if (!body.ingredientName && !body.barcode) { toast.show('Name or barcode is required.', 'error'); return; }
+  if (!body.quantityGrams) { toast.show('Quantity is required.', 'error'); return; }
   if (!body.ingredientName) body.ingredientName = pendingLookup?.productName ?? body.barcode;
   const res = await api('/api/fridge', { method: 'POST', body: JSON.stringify(body) });
-  if (!res.ok) { status((await res.json()).message ?? 'Add failed.'); return; }
+  if (!res.ok) { toast.show((await res.json()).message ?? 'Add failed.', 'error'); return; }
   $('name').value = ''; $('qty').value = ''; $('expires').value = ''; $('barcode').value = '';
   pendingLookup = null;
+  toast.show(`Added ${body.ingredientName}`, 'success');
   await load();
 };
 
-// Barcode lookup: prefill name/quantity from Open Food Facts.
 async function lookupBarcode(code) {
   code = (code || '').replace(/\D/g, '');
-  if (![8, 12, 13, 14].includes(code.length)) { status('Barcode must be 8/12/13/14 digits.'); return; }
-  status('Looking up ' + code + '…');
+  if (![8, 12, 13, 14].includes(code.length)) { toast.show('Barcode must be 8/12/13/14 digits.', 'error'); return; }
+  status('Looking up ' + code + '...');
   const res = await api(`/api/fridge/lookup?barcode=${code}`);
-  if (res.status === 404) { status('Not in Open Food Facts — fill in the details manually.'); return; }
-  if (!res.ok) { status('Lookup failed.'); return; }
+  if (res.status === 404) { toast.show('Not in Open Food Facts \u2014 fill in manually.', 'info'); status(''); return; }
+  if (!res.ok) { toast.show('Lookup failed.', 'error'); status(''); return; }
   const r = await res.json();
   pendingLookup = { ingredientId: r.ingredientId, resolved: r.resolved, productName: r.productName };
   $('name').value = r.productName;
   if (r.suggestedGrams) $('qty').value = Math.round(r.suggestedGrams);
-  status(`Found: ${r.productName}${r.brand ? ' (' + r.brand + ')' : ''}` +
-         (r.resolved ? '' : ' — new item, will be reviewed') +
-         ' · Product data © Open Food Facts contributors');
+  toast.show(`Found: ${r.productName}${r.brand ? ' (' + r.brand + ')' : ''}`, 'success');
+  status('');
 }
 $('barcode').addEventListener('change', () => lookupBarcode($('barcode').value));
 $('barcode').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupBarcode($('barcode').value); });
 
-// Camera scanning via BarcodeDetector where supported.
+// Camera scanning
 let scanStream = null;
 if (!('BarcodeDetector' in window)) $('scanBtn').style.display = 'none';
 $('scanBtn').onclick = async () => {
@@ -187,7 +213,7 @@ $('scanBtn').onclick = async () => {
       requestAnimationFrame(tick);
     };
     tick();
-  } catch { status('Camera unavailable — enter the barcode manually.'); }
+  } catch { toast.show('Camera unavailable \u2014 enter barcode manually.', 'info'); }
 };
 window.__stopScan = () => {
   $('scanModal').hidden = true;
@@ -195,7 +221,7 @@ window.__stopScan = () => {
   scanStream = null;
 };
 
-// Search-as-you-type over the ingredient taxonomy.
+// Search-as-you-type
 let debounce;
 $('name').oninput = () => {
   clearTimeout(debounce);
@@ -203,19 +229,20 @@ $('name').oninput = () => {
     const q = $('name').value.trim();
     if (q.length < 2) { $('suggest').innerHTML = ''; return; }
     const results = await (await api(`/api/ingredients/search?q=${encodeURIComponent(q)}`)).json();
-    $('suggest').innerHTML = results.map(n => `<a href="#" onclick="window.__pick('${n}');return false">${n}</a>`).join(' · ');
+    $('suggest').innerHTML = results.map(n => `<a href="#" onclick="window.__pick('${n}');return false">${n}</a>`).join(' ');
   }, 250);
 };
 
 window.__pick = (n) => { $('name').value = n; $('suggest').innerHTML = ''; $('qty').focus(); };
 window.__quick = (n) => { window.__pick(n); };
-window.__remove = async (id) => { await api(`/api/fridge/${id}`, { method: 'DELETE' }); await load(); };
+window.__remove = async (id) => { await api(`/api/fridge/${id}`, { method: 'DELETE' }); toast.show('Removed.', 'success'); await load(); };
 window.__consume = async (ingredientId, canonical) => {
   const grams = Number(prompt(`How many grams of "${canonical}" did you use?`, '100'));
   if (!grams || grams <= 0) return;
   const res = await api('/api/fridge/consume', { method: 'POST', body: JSON.stringify({ ingredientId, grams }) });
   const result = await res.json();
-  if (result.shortfall > 0) status(`Used up everything stocked — ${Math.round(result.shortfall)} g came from nowhere.`);
+  if (result.shortfall > 0) toast.show(`${Math.round(result.shortfall)} g weren't in your fridge.`, 'info');
+  else toast.show('Marked as consumed.', 'success');
   await load();
 };
 

@@ -12,33 +12,53 @@
   @await RenderSectionAsync("Head", required: false)
   <link rel="stylesheet" href="/shell.css">
   <link rel="manifest" href="/manifest.webmanifest">
+  <script>
+    // Prevent flash: apply theme before paint
+    (function(){var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.setAttribute('data-theme','dark');})();
+  </script>
 </head>
 <body>
-<header class="topbar">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<header class="topbar" role="banner">
   <a class="brand" href="/">SoloEats</a>
-  <nav>
+  <nav aria-label="Main navigation">
     <a href="/" @Active("/")>Home</a>
     <a href="/import.html" @Active("/import")>Import</a>
     <a href="/fridge.html" @Active("/fridge")>Fridge</a>
     <a href="/planner.html" @Active("/planner")>Plan</a>
     <a href="/dashboard.html" @Active("/dashboard")>Dashboard</a>
     <a href="/settings.html" @Active("/settings")>Settings</a>
+    <button id="theme-toggle" class="btn-ghost" aria-label="Toggle dark mode" style="padding:4px;line-height:1;background:none;border:0;cursor:pointer;color:inherit;"></button>
   </nav>
 </header>
-<main>
+<main id="main-content">
   @RenderBody()
 </main>
-<footer>
+<footer role="contentinfo">
   <div>
     <a href="/privacy">Privacy Policy</a> ·
     <a href="/terms">Terms of Service</a> ·
     <a href="/refund">Refund Policy</a>
   </div>
-  <small>© 2026 SoloEats — cooking for one, without the waste.</small>
+  <small>&copy; 2026 SoloEats &mdash; cooking for one, without the waste.</small>
 </footer>
+<script src="/icons.js"></script>
+<script>
+  // Dark mode toggle for Razor pages
+  (function(){
+    var btn=document.getElementById('theme-toggle');
+    function update(){var d=document.documentElement.getAttribute('data-theme')==='dark';if(window.icons)btn.innerHTML=icons.get(d?'sun':'moon',18);else btn.textContent=d?'\u2600':'\u263E';}
+    update();
+    btn.addEventListener('click',function(){
+      var d=document.documentElement.getAttribute('data-theme')==='dark';
+      if(d){document.documentElement.removeAttribute('data-theme');localStorage.setItem('theme','light');}
+      else{document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('theme','dark');}
+      update();
+    });
+  })();
+</script>
 <script src="/layout.js" defer></script>
 <script>
-  // Register the service worker for PWA installability.
   if ('serviceWorker' in navigator) {
     addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
   }

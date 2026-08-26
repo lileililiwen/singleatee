@@ -7,53 +7,93 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <title>SoloEats — Weekly Plan</title>
 <style>
-  :root { --accent:#2f7d5c; --border:#ddd; --bg:#fafaf8; }
-  * { box-sizing:border-box; }
-  body { font-family:system-ui,sans-serif; margin:0; background:var(--bg); color:#222; }
-  main { max-width:960px; margin:2rem auto; padding:0 1rem; }
-  h1 { font-size:1.4rem; } h3 { margin:.4rem 0 .2rem; }
-  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:.5rem 1rem; cursor:pointer; }
-  button.secondary { background:#888; }
-  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--border); border-radius:8px; }
-  th, td { border:1px solid var(--border); padding:.5rem; vertical-align:top; text-align:left; }
-  th { background:#f0f0ec; }
-  .badge { display:inline-block; font-size:.7rem; padding:.1rem .45rem; border-radius:99px; color:#fff; background:var(--accent); }
-  .badge.warn { background:#b8860b; }
-  .macrobar { height:8px; border-radius:4px; background:#e5e5e0; overflow:hidden; display:flex; margin-top:.25rem; }
+  .plan-controls { display:flex; gap:var(--space-2); align-items:center; flex-wrap:wrap; margin-bottom:var(--space-4); }
+  .macrobar { height:8px; border-radius:var(--radius-full); background:var(--color-skeleton); overflow:hidden; display:flex; margin-top:var(--space-1); }
   .macrobar span { display:block; height:100%; }
   .p { background:#4a7dbd; } .c { background:#c9a227; } .f { background:#b0563b; }
-  #list ul { list-style:none; padding-left:0; margin:.2rem 0 .8rem; }
-  #list li { display:flex; justify-content:space-between; border-bottom:1px dashed var(--border); padding:.2rem 0; }
-  .card { background:#fff; border:1px solid var(--border); border-radius:8px; padding:1rem; margin-top:1rem; }
-  small { color:#666; }
-  a { color:var(--accent); }
+  .day-summary { margin:var(--space-1) 0 var(--space-3); font-size:.85rem; color:var(--color-text-muted); }
+  /* Desktop table */
+  .plan-table { width:100%; border-collapse:collapse; background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); overflow:hidden; }
+  .plan-table th,.plan-table td { border:1px solid var(--color-border); padding:var(--space-2) var(--space-3); vertical-align:top; text-align:left; }
+  .plan-table th { background:var(--color-surface-raised); font-weight:600; font-size:.85rem; }
+  .plan-table .meal-title { font-weight:600; margin:var(--space-1) 0; }
+  .plan-table .meal-meta { font-size:.8rem; color:var(--color-text-muted); }
+  .meal-actions { display:flex; gap:var(--space-1); margin-top:var(--space-1); }
+  /* Mobile cards */
+  .plan-cards { display:none; }
+  .day-card { background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:var(--space-4); margin-bottom:var(--space-3); }
+  .day-card h3 { margin:0 0 var(--space-2); font-size:1rem; }
+  .day-meal { padding:var(--space-2) 0; border-bottom:1px solid var(--color-border); }
+  .day-meal:last-child { border-bottom:0; }
+  .day-meal-type { font-size:.75rem; font-weight:600; text-transform:uppercase; color:var(--color-text-muted); margin-bottom:var(--space-1); }
+  @media(max-width:768px) {
+    .plan-table-wrap { display:none; }
+    .plan-cards { display:block; }
+  }
+  .shopping-section h3 { font-size:.95rem; margin:var(--space-3) 0 var(--space-1); }
+  .shopping-item { display:flex; justify-content:space-between; padding:var(--space-1) 0; border-bottom:1px dashed var(--color-border); font-size:.9rem; }
+  .empty-state { text-align:center; padding:var(--space-8); color:var(--color-text-muted); }
+  .empty-state p { margin:var(--space-2) 0 var(--space-4); }
+  .skeleton-macro { display:flex; gap:var(--space-2); margin-top:var(--space-1); }
+  .skeleton-macro span { height:8px; border-radius:var(--radius-full); background:var(--color-skeleton); }
 </style>
 </head>
 <body>
 <main>
   <h1>Weekly plan for one</h1>
-  <p>Stock-first, diet-compliant, waste-minimizing meals — generated for your profile.</p>
-  <p><a href="/fridge.html">Fridge</a> · <a href="/import.html">Import recipe</a> · <a href="/settings.html">Profile</a></p>
+  <p>Stock-first, diet-compliant, waste-minimizing meals &mdash; generated for your profile.</p>
+  <p><a href="/fridge.html">Fridge</a> &middot; <a href="/import.html">Import recipe</a> &middot; <a href="/settings.html">Profile</a></p>
 
-  <div class="row" style="margin:.75rem 0">
+  <div class="plan-controls">
     <button id="generate">Generate plan</button>
     <label>Days: <select id="days"><option>3</option><option>7</option></select></label>
-    <span id="status"></span>
+    <span id="status" aria-live="polite"></span>
   </div>
 
-  <div id="plan"></div>
-  <div id="list" class="card" hidden>
+  <!-- Skeleton while generating -->
+  <div id="skeleton" hidden>
+    <div class="card mb-4">
+      <div class="skeleton skeleton-heading"></div>
+      <div class="skeleton skeleton-row"></div>
+      <div class="skeleton skeleton-row"></div>
+      <div class="skeleton skeleton-row"></div>
+      <div class="skeleton skeleton-text" style="width:50%"></div>
+      <div class="skeleton-macro"><span style="width:40%"></span><span style="width:30%"></span><span style="width:30%"></span></div>
+    </div>
+  </div>
+
+  <!-- Desktop: table view -->
+  <div class="plan-table-wrap" id="plan-table-wrap">
+    <table class="plan-table" id="plan-table"></table>
+  </div>
+
+  <!-- Mobile: card view -->
+  <div class="plan-cards" id="plan-cards"></div>
+
+  <div id="daily-macros" class="card" hidden>
+    <h3>Daily macros</h3>
+    <div id="macros-body"></div>
+  </div>
+
+  <div id="shopping" class="card" hidden>
     <h3 style="margin-top:0">Shopping list <small>(netted against your fridge, grouped by aisle)</small></h3>
-    <div id="listBody"></div>
-    <button class="secondary" onclick="window.print()">Print / Save as PDF (Pro)</button>
+    <div id="shopping-body"></div>
+    <button class="secondary mt-2" onclick="window.print()">Print / Save as PDF (Pro)</button>
+  </div>
+
+  <div id="empty-state" class="empty-state" hidden>
+    <p>No meal plan yet &mdash; generate one from your imported recipes.</p>
+    <button onclick="document.getElementById('generate').click()">Generate plan</button>
   </div>
 </main>
 
+<script src="/icons.js"></script>
+<script src="/toast.js"></script>
 <script type="module">
 const $ = (id) => document.getElementById(id);
-const status = (m) => $('status').textContent = m;
-let token = localStorage.getItem('token');
+const status = (m) => { $('status').textContent = m; };
 const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let token = localStorage.getItem('token');
 
 async function api(path, options = {}) {
   const res = await fetch(path, {
@@ -66,17 +106,24 @@ async function api(path, options = {}) {
 
 function requireAuth() {
   if (token) return true;
-  status('Sign in at the settings page first.');
+  toast.show('Sign in at the settings page first.', 'error');
   return false;
 }
 
 $('generate').onclick = async () => {
   if (!requireAuth()) return;
-  status('Generating… this can take a few seconds.');
-  $('plan').innerHTML = '';
+  status('Generating...');
+  $('plan-table').innerHTML = '';
+  $('plan-cards').innerHTML = '';
+  $('daily-macros').hidden = true;
+  $('shopping').hidden = true;
+  $('empty-state').hidden = true;
+  $('skeleton').hidden = false;
   const days = Number($('days').value);
   const res = await api('/api/plans/generate', { method: 'POST', body: JSON.stringify({ days }) });
-  if (!res.ok) { status((await res.json()).message ?? 'Generation failed.'); return; }
+  $('skeleton').hidden = true;
+  if (!res.ok) { toast.show((await res.json()).message ?? 'Generation failed.', 'error'); status(''); return; }
+  toast.show('Plan generated!', 'success');
   render(await res.json());
 };
 
@@ -84,48 +131,77 @@ async function loadLatest() {
   if (!requireAuth()) return;
   const plans = await (await api('/api/plans')).json();
   if (plans.length) render(await (await api(`/api/plans/${plans[0].id}`)).json());
+  else { $('empty-state').hidden = false; }
 }
 
 function macroBar(day) {
   const total = Math.max(day.proteinGrams * 4 + day.carbsGrams * 4 + day.fatGrams * 9, 1);
   const seg = (g, f) => `<span class="${f}" style="width:${(g * 4 * 100 / total).toFixed(1)}%"></span>`;
-  // fat uses ×9 but bar is proportional share of energy; approximate with ×4 scaling normalized by total above
   return `<div class="macrobar">${seg(day.proteinGrams,'p')}${seg(day.carbsGrams,'c')}${seg(day.fatGrams,'f')}</div>`;
 }
 
 function render(plan) {
   status('');
-  let html = `<table><tr><th></th>${dayNames.slice(0, plan.days).map(d => `<th>${d}</th>`).join('')}</tr>`;
+  $('empty-state').hidden = true;
+
+  // Desktop table
+  let tableHtml = `<tr><th></th>${dayNames.slice(0, plan.days).map(d => `<th>${d}</th>`).join('')}</tr>`;
   for (const type of ['Breakfast', 'Lunch', 'Dinner']) {
-    html += `<tr><th>${type}</th>`;
+    tableHtml += `<tr><th>${type}</th>`;
     for (let d = 0; d < plan.days; d++) {
       const meal = plan.meals.find(m => m.dayIndex === d && m.type === type);
-      html += '<td>';
+      tableHtml += '<td>';
       if (meal) {
-        const badge = meal.verdict === 'Compliant' ? '<span class="badge">fits</span>'
-          : `<span class="badge warn">${meal.verdict}</span>`;
-        html += `${badge}<br><b>${meal.title}</b><br><small>${meal.kcal} kcal · P${meal.proteinGrams} C${meal.carbsGrams} F${meal.fatGrams}</small><br>
-          <button class="secondary" style="padding:.15rem .5rem;font-size:.75rem" onclick="window.__swap(${plan.id},${meal.id})">swap</button>
-          <button class="secondary" style="padding:.15rem .5rem;font-size:.75rem" onclick="window.__cooked(${plan.id},${meal.id})">cooked</button>`;
+        const badge = meal.verdict === 'Compliant' ? '<span class="badge badge-success">fits</span>'
+          : `<span class="badge badge-warning">${meal.verdict}</span>`;
+        tableHtml += `${badge}<div class="meal-title">${meal.title}</div>
+          <div class="meal-meta">${meal.kcal} kcal &middot; P${meal.proteinGrams} C${meal.carbsGrams} F${meal.fatGrams}</div>
+          <div class="meal-actions">
+            <button class="secondary btn-sm" onclick="window.__swap(${plan.id},${meal.id})">swap</button>
+            <button class="secondary btn-sm" onclick="window.__cooked(${plan.id},${meal.id})">cooked</button>
+          </div>`;
       }
-      html += '</td>';
+      tableHtml += '</td>';
     }
-    html += '</tr>';
+    tableHtml += '</tr>';
   }
-  html += '</table>';
+  $('plan-table').innerHTML = tableHtml;
 
-  html += '<div class="card"><h3>Daily macros</h3>' + plan.dailyMacros.map(d =>
-    `<small>Day ${d.dayIndex + 1}: ${Math.round(d.kcal)} kcal · P ${Math.round(d.proteinGrams)} g · C ${Math.round(d.carbsGrams)} g · F ${Math.round(d.fatGrams)} g</small>${macroBar(d)}`
-  ).join('<br>') + '</div>';
+  // Mobile cards
+  let cardsHtml = '';
+  for (let d = 0; d < plan.days; d++) {
+    const dayMeals = plan.meals.filter(m => m.dayIndex === d);
+    cardsHtml += `<div class="day-card"><h3>${dayNames[d] ?? `Day ${d+1}`}</h3>`;
+    for (const meal of dayMeals) {
+      const badge = meal.verdict === 'Compliant' ? '<span class="badge badge-success">fits</span>'
+        : `<span class="badge badge-warning">${meal.verdict}</span>`;
+      cardsHtml += `<div class="day-meal">
+        <div class="day-meal-type">${meal.type}</div>
+        <div class="meal-title">${badge} ${meal.title}</div>
+        <div class="meal-meta">${meal.kcal} kcal &middot; P${meal.proteinGrams} C${meal.carbsGrams} F${meal.fatGrams}</div>
+        <div class="meal-actions">
+          <button class="secondary btn-sm" onclick="window.__swap(${plan.id},${meal.id})">swap</button>
+          <button class="secondary btn-sm" onclick="window.__cooked(${plan.id},${meal.id})">cooked</button>
+        </div>
+      </div>`;
+    }
+    cardsHtml += '</div>';
+  }
+  $('plan-cards').innerHTML = cardsHtml;
 
-  $('plan').innerHTML = html;
+  // Daily macros
+  $('daily-macros').hidden = false;
+  $('macros-body').innerHTML = plan.dailyMacros.map(d =>
+    `<div class="day-summary">Day ${d.dayIndex + 1}: ${Math.round(d.kcal)} kcal &middot; P ${Math.round(d.proteinGrams)} g &middot; C ${Math.round(d.carbsGrams)} g &middot; F ${Math.round(d.fatGrams)} g</div>${macroBar(d)}`
+  ).join('');
 
+  // Shopping list
   if (plan.shoppingList?.length) {
-    $('list').hidden = false;
-    $('listBody').innerHTML = plan.shoppingList.map(s =>
-      `<h3>${s.aisle}</h3><ul>` +
-      s.items.map(i => `<li><span>${i.canonicalName}</span><span>buy ${Math.round(i.gramsToBuy)} g <small>(need ${Math.round(i.gramsNeeded)} g)</small></span></li>`).join('') +
-      '</ul>').join('');
+    $('shopping').hidden = false;
+    $('shopping-body').innerHTML = plan.shoppingList.map(s =>
+      `<div class="shopping-section"><h3>${s.aisle}</h3>` +
+      s.items.map(i => `<div class="shopping-item"><span>${i.canonicalName}</span><span>buy ${Math.round(i.gramsToBuy)} g <small>(need ${Math.round(i.gramsNeeded)} g)</small></span></div>`).join('') +
+      '</div>').join('');
   }
 }
 
@@ -134,7 +210,8 @@ window.__swap = async (planId, mealId) => {
 };
 window.__cooked = async (planId, mealId) => {
   const r = await (await api(`/api/plans/${planId}/mark-cooked`, { method: 'POST', body: JSON.stringify({ plannedMealId: mealId }) })).json();
-  status(r.shortfall > 0 ? `Marked cooked. ${Math.round(r.shortfall)} g weren't in your fridge.` : 'Marked cooked — fridge updated.');
+  if (r.shortfall > 0) toast.show(`${Math.round(r.shortfall)} g weren't in your fridge.`, 'info');
+  else toast.show('Marked cooked \u2014 fridge updated.', 'success');
 };
 
 if (token) loadLatest().catch(() => {});

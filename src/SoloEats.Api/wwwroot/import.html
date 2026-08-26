@@ -7,47 +7,56 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <title>SoloEats — Import Recipe</title>
 <style>
-  :root { --accent:#2f7d5c; --ok:#2f7d5c; --warn:#b8860b; --bad:#a33; --border:#ddd; --bg:#fafaf8; }
-  * { box-sizing:border-box; }
-  body { font-family:system-ui,sans-serif; margin:0; background:var(--bg); color:#222; }
-  main { max-width:720px; margin:2rem auto; padding:0 1rem; }
-  h1 { font-size:1.4rem; }
-  input[type=url], textarea { width:100%; padding:.55rem; border:1px solid var(--border); border-radius:6px; font:inherit; }
-  textarea { min-height:180px; }
-  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:.6rem 1.2rem; font-size:1rem; cursor:pointer; margin-top:.5rem; }
-  button.secondary { background:#888; }
-  .card { background:#fff; border:1px solid var(--border); border-radius:8px; padding:1rem; margin-top:1rem; }
-  .verdict-Compliant { color:var(--ok); font-weight:600; }
-  .verdict-MinorConflict { color:var(--warn); font-weight:600; }
-  .verdict-NonCompliant, .error { color:var(--bad); font-weight:600; }
-  details { margin:.35rem 0; }
-  summary { cursor:pointer; }
-  .conflict { background:#fff7e6; border-left:3px solid var(--warn); padding:.25rem .5rem; margin:.25rem 0; }
-  ul { margin:.4rem 0; padding-left:1.2rem; }
-  #status { min-height:1.3em; margin:.5rem 0; }
-  a { color:var(--accent); }
+  .import-url { display:flex; gap:var(--space-2); flex-wrap:wrap; }
+  .import-url input { flex:1; min-width:200px; }
+  .verdict-Compliant { color:var(--color-success); font-weight:600; }
+  .verdict-MinorConflict { color:var(--color-warning); font-weight:600; }
+  .verdict-NonCompliant, .error { color:var(--color-error); font-weight:600; }
+  details { margin:var(--space-2) 0; }
+  summary { cursor:pointer; padding:var(--space-1) 0; }
+  .conflict { background:rgba(217,119,6,.06); border-left:3px solid var(--color-warning); padding:var(--space-2) var(--space-3); margin:var(--space-2) 0; border-radius:var(--radius-sm); }
+  #status { min-height:1.3em; margin:var(--space-2) 0; }
+  .sv-row { display:flex; gap:var(--space-2); align-items:center; flex-wrap:wrap; margin:var(--space-2) 0; }
 </style>
 </head>
 <body>
 <main>
   <h1>Import a recipe</h1>
-  <p>Paste any recipe URL — we parse it, check it against your diet, and save it to your library.</p>
+  <p>Paste any recipe URL &mdash; we parse it, check it against your diet, and save it to your library.</p>
 
-  <input type="url" id="url" placeholder="https://www.example.com/recipe/...">
-  <button id="importBtn">Import from URL</button>
-  <details><summary>Site blocked you? Paste the recipe text instead.</summary>
-    <textarea id="pasteText" placeholder="Paste ingredients and steps here..."></textarea>
+  <div class="import-url">
+    <input type="url" id="url" placeholder="https://www.example.com/recipe/..." aria-label="Recipe URL">
+    <button id="importBtn">Import from URL</button>
+  </div>
+  <details>
+    <summary>Site blocked you? Paste the recipe text instead.</summary>
+    <textarea id="pasteText" placeholder="Paste ingredients and steps here..." aria-label="Recipe text"></textarea>
     <button id="importTextBtn" class="secondary">Import pasted text</button>
   </details>
 
-  <p id="status"></p>
+  <p id="status" aria-live="polite"></p>
+
+  <!-- Skeleton while loading -->
+  <div id="skeleton" hidden>
+    <div class="card mt-4">
+      <div class="skeleton skeleton-heading"></div>
+      <div class="skeleton skeleton-text" style="width:40%"></div>
+      <div class="skeleton skeleton-text" style="width:80%"></div>
+      <div class="skeleton skeleton-text" style="width:60%"></div>
+      <div class="skeleton skeleton-text" style="width:90%"></div>
+      <div class="skeleton skeleton-text" style="width:70%"></div>
+    </div>
+  </div>
+
   <div id="result"></div>
   <p><a href="/settings.html">Diet profile settings</a></p>
 </main>
 
+<script src="/icons.js"></script>
+<script src="/toast.js"></script>
 <script type="module">
 const $ = (id) => document.getElementById(id);
-const status = (msg) => $('status').textContent = msg;
+const status = (msg) => { $('status').textContent = msg; };
 let token = localStorage.getItem('token');
 
 async function api(path, options = {}) {
@@ -63,18 +72,19 @@ async function api(path, options = {}) {
 
 function requireAuth() {
   if (token) return true;
-  status('Sign in first at the settings page.');
+  toast.show('Sign in first at the settings page.', 'error');
   return false;
 }
 
 $('importBtn').onclick = async () => {
   if (!requireAuth()) return;
   const url = $('url').value.trim();
-  if (!url) return;
-  status('Importing…');
+  if (!url) { toast.show('Enter a recipe URL.', 'error'); return; }
+  status('Importing...');
   $('result').innerHTML = '';
+  $('skeleton').hidden = false;
   const res = await api('/api/imports/', { method: 'POST', body: JSON.stringify({ url }) });
-  if (!res.ok) { status((await res.json()).detail || 'Import failed.'); return; }
+  if (!res.ok) { const b = await res.json().catch(()=>({})); status(''); $('skeleton').hidden = true; toast.show(b.detail || 'Import failed.', 'error'); return; }
   const job = await res.json();
   await poll(job.id);
 };
@@ -82,10 +92,12 @@ $('importBtn').onclick = async () => {
 $('importTextBtn').onclick = async () => {
   if (!requireAuth()) return;
   const text = $('pasteText').value.trim();
-  if (!text) return;
-  status('Parsing pasted recipe…');
+  if (!text) { toast.show('Paste some recipe text first.', 'error'); return; }
+  status('Parsing pasted recipe...');
   $('result').innerHTML = '';
+  $('skeleton').hidden = false;
   const res = await api('/api/imports/text', { method: 'POST', body: JSON.stringify({ text }) });
+  $('skeleton').hidden = true;
   render(await res.json());
 };
 
@@ -93,10 +105,11 @@ async function poll(jobId) {
   for (;;) {
     const job = await (await api(`/api/imports/${jobId}`)).json();
     if (['Done', 'Rejected', 'Failed'].includes(job.status)) {
+      $('skeleton').hidden = true;
       await renderJob(job);
       return;
     }
-    status(`Working… (${job.status.toLowerCase()})`);
+    status(`Working... (${job.status.toLowerCase()})`);
     await new Promise(r => setTimeout(r, 800));
   }
 }
@@ -105,6 +118,7 @@ async function renderJob(job) {
   if (job.recipeId) {
     const recipe = await (await api(`/api/recipes/${job.recipeId}`)).json();
     render(recipe);
+    toast.show(`Imported: ${recipe.title}`, 'success');
     return;
   }
   status('');
@@ -117,20 +131,20 @@ function render(r) {
 
   const verdictClass = r.verdict === 'Compliant' ? 'verdict-Compliant' : r.verdict === 'MinorConflict' ? 'verdict-MinorConflict' : 'verdict-NonCompliant';
   let html = `<div class="card">
-    <h2 style="margin:0 0 .25rem">${r.title}</h2>
-    <span class="${verdictClass}">${r.verdict}</span> · ${r.originalServings} servings
-    ${r.prepMinutes ? `· prep ${r.prepMinutes} min` : ''}${r.cookMinutes ? `· cook ${r.cookMinutes} min` : ''}
+    <h2 style="margin:0 0 var(--space-1)">${r.title}</h2>
+    <span class="${verdictClass}">${r.verdict}</span> &middot; ${r.originalServings} servings
+    ${r.prepMinutes ? `&middot; prep ${r.prepMinutes} min` : ''}${r.cookMinutes ? `&middot; cook ${r.cookMinutes} min` : ''}
     <p><a href="${r.sourceUrl}" rel="noopener">Source</a></p>`;
 
   if (r.conflictSummary?.length)
-    html += r.conflictSummary.map(c => `<div class="conflict">⚠ ${c}</div>`).join('');
+    html += r.conflictSummary.map(c => `<div class="conflict">${icons.get('alert-triangle',16)} ${c}</div>`).join('');
 
   const servingsBar = `
-    <div style="margin:.5rem 0">
+    <div class="sv-row">
       <b>Servings:</b>
-      ${[1,2,3,4].map(n => `<button class="secondary sv" data-n="${n}" style="padding:.25rem .6rem;margin-right:.25rem"
-        title="Seasonings scale sub-linearly (not divided) so the dish stays flavorful — that's why 1-serving amounts look bigger than a plain division.">${n}</button>`).join('')}
-      <small>(seasonings don't divide linearly — hover to see why)</small>
+      ${[1,2,3,4].map(n => `<button class="secondary btn-sm sv" data-n="${n}"
+        title="Seasonings scale sub-linearly (not divided) so the dish stays flavorful.">${n}</button>`).join('')}
+      <small>(seasonings don't divide linearly &mdash; hover to see why)</small>
     </div>`;
   html += servingsBar;
   html += `<h3>Ingredients</h3><ul>` +
@@ -138,9 +152,9 @@ function render(r) {
     `</ul><h3>Steps</h3><ol>` + r.steps.map(s => `<li>${s}</li>`).join('') + `</ol></div>`;
   $('result').innerHTML = html;
 
-  // Serving selector: re-render quantities live without altering the stored recipe.
+  // Serving selector
   for (const btn of document.querySelectorAll('.sv')) {
-    if (Number(btn.dataset.n) === r.originalServings) btn.style.background = 'var(--accent)';
+    if (Number(btn.dataset.n) === r.originalServings) btn.classList.add('active');
     btn.onclick = async () => {
       const scaled = await (await api(`/api/recipes/${r.id}/servings?n=${btn.dataset.n}`)).json();
       for (const el of document.querySelectorAll('#result li[data-idx]')) {
@@ -150,18 +164,18 @@ function render(r) {
         const guidance = item.guidance ? ` <small>(${item.guidance})</small>` : '';
         el.innerHTML = `${item.rawLine} <b>${qty}</b>${guidance}`;
       }
-      for (const b of document.querySelectorAll('.sv')) b.style.background = '#888';
-      btn.style.background = 'var(--accent)';
+      for (const b of document.querySelectorAll('.sv')) { b.classList.remove('active'); b.classList.add('secondary'); }
+      btn.classList.add('active'); btn.classList.remove('secondary');
     };
   }
 
-  // Offer substitutes for conflicting ingredients.
+  // Substitute buttons
   for (const conflict of r.conflictSummary ?? []) {
     const name = conflict.split(':')[0].trim().replace(/\s*\(.*\)\s*/, '');
     const li = [...document.querySelectorAll('#result li')].find(el =>
       el.textContent.toLowerCase().includes(name.toLowerCase()));
     if (!li) continue;
-    const btn = Object.assign(document.createElement('button'), { textContent: 'Find substitute', className: 'secondary' });
+    const btn = Object.assign(document.createElement('button'), { textContent: 'Find substitute', className: 'secondary btn-sm' });
     btn.onclick = () => suggestSubstitutes(r.id, li.dataset.id, li);
     li.append(btn);
   }
@@ -171,15 +185,16 @@ async function suggestSubstitutes(recipeId, ingredientId, li) {
   const suggestions = await (await api(`/api/recipes/${recipeId}/substitutions?ingredientId=${ingredientId}`)).json();
   if (!suggestions.length) { li.append(Object.assign(document.createElement('p'), { textContent: 'No verified substitutes found.' })); return; }
   const row = document.createElement('div');
-  row.className = 'row';
+  row.className = 'flex gap-2 mt-2';
   for (const s of suggestions) {
-    const btn = Object.assign(document.createElement('button'), { textContent: s.name, className: 'secondary' });
+    const btn = Object.assign(document.createElement('button'), { textContent: s.name, className: 'secondary btn-sm' });
     btn.onclick = async () => {
       const updated = await (await api(`/api/recipes/${recipeId}/substitute`, {
         method: 'POST',
         body: JSON.stringify({ recipeIngredientId: Number(ingredientId), substituteName: s.name }),
       })).json();
       render(updated);
+      toast.show(`Substituted with ${s.name}`, 'success');
     };
     row.append(btn);
   }
