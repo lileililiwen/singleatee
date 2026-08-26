@@ -17,26 +17,33 @@ public class EfRuleSetProvider(IDbContextFactory<SoloEatsDbContext> factory) : I
     }
 }
 
-/// <summary>In-memory alias index built once from the ingredient taxonomy.</summary>
-public class EfAliasIndex : IAliasIndex
+/// <summary>In-memory alias index built once from the ingredient taxonomy; reloads after Invalidate().</summary>
+public class EfAliasIndex : IAliasIndex, IAliasIndexInvalidator
 {
-    private readonly Lazy<IReadOnlyDictionary<string, Ingredient>> _index;
+    private readonly IDbContextFactory<SoloEatsDbContext> _factory;
+    private Lazy<IReadOnlyDictionary<string, Ingredient>>? _index;
 
     public EfAliasIndex(IDbContextFactory<SoloEatsDbContext> factory)
     {
-        _index = new Lazy<IReadOnlyDictionary<string, Ingredient>>(() => Load(factory).GetAwaiter().GetResult());
+        _factory = factory;
+        _index = CreateLazy(factory);
     }
 
     public Ingredient? Find(string normalized) =>
         _index.Value.TryGetValue(normalized, out var ingredient) ? ingredient : null;
 
+    public void Invalidate() => _index = CreateLazy(_factory);
+
+    private static Lazy<IReadOnlyDictionary<string, Ingredient>> CreateLazy(
+        IDbContextFactory<SoloEatsDbContext> factory) =>
+        new(() => Load(factory).GetAwaiter().GetResult());
+
     private static async Task<IReadOnlyDictionary<string, Ingredient>> Load(
         IDbContextFactory<SoloEatsDbContext> factory)
     {
         await using var db = await factory.CreateDbContextAsync();
-        var aliases = await db.IngredientAliases
+        return await db.IngredientAliases
             .Include(a => a.Ingredient)
             .ToDictionaryAsync(a => a.Normalized, a => a.Ingredient);
-        return aliases;
     }
 }

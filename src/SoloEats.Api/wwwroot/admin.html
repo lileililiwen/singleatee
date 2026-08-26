@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoloEats — Admin</title>
+<link rel="stylesheet" href="/shell.css">
+<style>
+  .card { background:#fff; border:1px solid var(--border); border-radius:8px; padding:1rem 1.25rem; margin-top:1rem; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:.4rem .5rem; border-bottom:1px solid var(--border); font-size:.9rem; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:5px; padding:.3rem .7rem; cursor:pointer; font-size:.8rem; }
+  button.secondary { background:#888; }
+  input, select { padding:.35rem; border:1px solid var(--border); border-radius:5px; }
+  .tabs { display:flex; gap:.5rem; margin-top:1rem; }
+  .tabs button { background:#888; } .tabs button.active { background:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Admin — review queue</h1>
+  <div class="tabs">
+    <button id="tabNames" class="active">Unresolved ingredients</button>
+    <button id="tabRejections">Discovery rejections</button>
+  </div>
+
+  <div class="card" id="namesCard">
+    <table><thead><tr><th>Name</th><th>Example raw</th><th>Hits</th><th>Last seen</th><th>Actions</th></tr></thead>
+    <tbody id="namesBody"></tbody></table>
+    <p><button class="secondary" onclick="loadNames(page+1)">Next page</button></p>
+  </div>
+
+  <div class="card" id="rejCard" hidden>
+    <table><thead><tr><th>Reason (prefix)</th><th>Count</th><th>Samples</th></tr></thead>
+    <tbody id="rejBody"></tbody></table>
+    <p><button class="secondary" onclick="loadRejections(rejPage+1)">Next page</button></p>
+  </div>
+  <p id="status"></p>
+</main>
+<script src="/layout.js" defer></script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const status = (m) => $('status').textContent = m;
+const token = localStorage.getItem('token');
+let page = 0, rejPage = 0;
+
+async function api(path, options = {}) {
+  return fetch(path, { ...options,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+}
+
+async function loadNames(p = 0) {
+  page = p;
+  const items = await (await api(`/api/admin/queue/unresolved?page=${p}`)).json();
+  $('namesBody').innerHTML = items.map(i => `
+    <tr>
+      <td>${i.normalizedName}</td><td>${i.exampleRaw ?? ''}</td><td>${i.hitCount}</td>
+      <td>${new Date(i.lastSeenUtc).toLocaleDateString()}</td>
+      <td class="row">
+        <input type="number" placeholder="→ ingredient id" style="width:130px" id="map-${i.id}">
+        <button onclick="window.__map(${i.id})">Map</button>
+        <select id="cat-${i.id}">
+          ${['Meat','Staple','Vegetable','Fruit','Dairy','Fat','Spice','Seasoning','Sweetener','Additive']
+            .map(c => `<option>${c}</option>`).join('')}
+        </select>
+        <button onclick="window.__create(${i.id})">Create</button>
+        <button class="secondary" onclick="window.__dismiss(${i.id})">Dismiss</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="5">Queue empty 🎉</td></tr>';
+}
+
+async function loadRejections(p = 0) {
+  rejPage = p;
+  const data = await (await api(`/api/admin/queue/rejections?page=${p}`)).json();
+  $('rejBody').innerHTML = data.groups.map(g => `
+    <tr><td>${g.reasonPrefix}</td><td>${g.count}</td>
+    <td>${g.sampleUrls.map(u => `<a href="${u}" rel="noopener">${new URL(u).host}</a>`).join('<br>')}</td></tr>`).join('')
+    || '<tr><td colspan="3">No rejections.</td></tr>';
+}
+
+window.__map = async (id) => {
+  const ingredientId = Number(document.getElementById(`map-${id}`).value);
+  if (!ingredientId) return;
+  const res = await api(`/api/admin/queue/unresolved/${id}/map`, { method: 'POST', body: JSON.stringify({ ingredientId }) });
+  status(res.ok ? 'Mapped.' : 'Map failed.');
+  await loadNames(page);
+};
+window.__create = async (id) => {
+  const category = document.getElementById(`cat-${id}`).value;
+  const res = await api(`/api/admin/queue/unresolved/${id}/create`, { method: 'POST', body: JSON.stringify({ category }) });
+  status(res.ok ? 'Canonical created.' : 'Create failed.');
+  await loadNames(page);
+};
+window.__dismiss = async (id) => {
+  await api(`/api/admin/queue/unresolved/${id}/dismiss`, { method: 'POST' });
+  await loadNames(page);
+};
+
+$('tabNames').onclick = () => { $('namesCard').hidden = false; $('rejCard').hidden = true;
+  $('tabNames').classList.add('active'); $('tabRejections').classList.remove('active'); };
+$('tabRejections').onclick = () => { $('rejCard').hidden = false; $('namesCard').hidden = true;
+  $('tabRejections').classList.add('active'); $('tabNames').classList.remove('active'); loadRejections(); };
+
+if (token) loadNames().catch(() => status('Admin access required.'));
+else $('content')?.append();
+</script>
+</body>
+</html>

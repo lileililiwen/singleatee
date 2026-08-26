@@ -29,6 +29,7 @@ public class SoloEatsDbContext(DbContextOptions<SoloEatsDbContext> options)
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
     public DbSet<EmailLog> EmailLogs => Set<EmailLog>();
     public DbSet<ProductLookupCache> ProductLookupCaches => Set<ProductLookupCache>();
+    public DbSet<UnresolvedIngredientName> UnresolvedIngredientNames => Set<UnresolvedIngredientName>();
     public DbSet<MealPlan> MealPlans => Set<MealPlan>();
     public DbSet<PlannedMeal> PlannedMeals => Set<PlannedMeal>();
 

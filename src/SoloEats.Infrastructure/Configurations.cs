@@ -269,6 +269,18 @@ public class ProductLookupCacheConfiguration : IEntityTypeConfiguration<ProductL
     }
 }
 
+public class UnresolvedIngredientNameConfiguration : IEntityTypeConfiguration<UnresolvedIngredientName>
+{
+    public void Configure(EntityTypeBuilder<UnresolvedIngredientName> b)
+    {
+        b.HasKey(x => x.Id);
+        b.Property(x => x.NormalizedName).HasMaxLength(160).IsRequired();
+        b.HasIndex(x => x.NormalizedName).IsUnique();
+        b.Property(x => x.ExampleRaw).HasMaxLength(256);
+        b.HasIndex(x => new { x.Dismissed, x.HitCount });
+    }
+}
+
 public class NotificationPreferenceConfiguration : IEntityTypeConfiguration<NotificationPreference>
 {
     public void Configure(EntityTypeBuilder<NotificationPreference> b)

@@ -14,8 +14,23 @@ public static class ServiceCollectionExtensions
         services.AddScoped<SoloEatsDbContext>(sp =>
             sp.GetRequiredService<IDbContextFactory<SoloEatsDbContext>>().CreateDbContext());
 
-        services.AddSingleton<IAliasIndex, EfAliasIndex>();
+        services.AddSingleton<EfAliasIndex>();
+        services.AddSingleton<IAliasIndex, EfAliasIndex>(sp => sp.GetRequiredService<EfAliasIndex>());
+        services.AddSingleton<DietEngine.IAliasIndexInvalidator, EfAliasIndex>(sp => sp.GetRequiredService<EfAliasIndex>());
         services.AddSingleton<IRuleSetProvider, EfRuleSetProvider>();
+
+        // Resolver decorator capturing unresolved names for the review queue.
+        services.AddSingleton<UnresolvedNameCaptureQueue>();
+        services.AddSingleton<IUnresolvedNameCapture>(sp => sp.GetRequiredService<UnresolvedNameCaptureQueue>());
+        // BISECT-DISABLED services.AddHostedService(sp => sp.GetRequiredService<UnresolvedNameCaptureQueue>());
+        // Decorator: resolve the INNER resolver by concrete type so the
+        // IIngredientResolver -> CapturingAliasResolver -> IIngredientResolver cycle is broken.
+        services.AddSingleton<SoloEats.DietEngine.AliasResolver>();
+        services.AddSingleton<CapturingAliasResolver>(sp => new CapturingAliasResolver(
+            sp.GetRequiredService<SoloEats.DietEngine.AliasResolver>(),
+            sp.GetRequiredService<IUnresolvedNameCapture>()));
+        services.AddSingleton<SoloEats.DietEngine.IIngredientResolver>(sp => sp.GetRequiredService<CapturingAliasResolver>());
+
         services.AddScoped<SoloEats.Domain.IInventoryProvider, EfInventoryProvider>();
 
         // Billing-backed limits (replaces the free-tier stub).
