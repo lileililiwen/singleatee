@@ -46,11 +46,11 @@ public static class PlanEndpoints
         }
         catch (InvalidOperationException e) when (e.Message.Contains("profile", StringComparison.OrdinalIgnoreCase))
         {
-            return Results.Json(new { error = "setup_required", message = e.Message }, statusCode: 409);
+            return Results.Json(new { error = "setup_required", messageKey = "error.setup_required", message = e.Message }, statusCode: 409);
         }
         catch (InvalidOperationException e)
         {
-            return Results.Json(new { error = "no_candidates", message = e.Message }, statusCode: 422);
+            return Results.Json(new { error = "no_candidates", messageKey = "error.no_candidates", message = e.Message }, statusCode: 422);
         }
     }
 

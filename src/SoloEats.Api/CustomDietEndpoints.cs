@@ -46,7 +46,7 @@ public static class CustomDietEndpoints
         if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Length > 40)
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["name"] = ["Name is required (≤40 chars)."] });
         if (await db.CustomDietModes.CountAsync(m => m.UserId == userContext.UserId) >= MaxCustomModesPerUser)
-            return Results.Json(new { error = "quota_exceeded", message = $"Free and Pro accounts may hold up to {MaxCustomModesPerUser} custom modes." }, statusCode: 409);
+            return Results.Json(new { error = "quota_exceeded", messageKey = "error.quota_exceeded", message = $"Free and Pro accounts may hold up to {MaxCustomModesPerUser} custom modes." }, statusCode: 409);
 
         var exists = await db.CustomDietModes.AnyAsync(m => m.UserId == userContext.UserId && m.Name == request.Name.Trim());
         if (exists)

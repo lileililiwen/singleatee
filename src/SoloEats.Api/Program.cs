@@ -18,6 +18,7 @@ using SoloEats.Notifications;
 using SoloEats.Planner;
 using SoloEats.Importer.Scaling;
 using SoloEats.Infrastructure;
+using SoloEats.Api.Localization;
 using SoloEats.Infrastructure.Seeding;
 
 public partial class Program
@@ -126,6 +127,7 @@ public partial class Program
         var app = builder.Build();
 
         app.UseStaticFiles();
+        app.UseLocale();
         app.UseAuthentication();
         app.UseAuthorization();
         app.UseOutputCache();
@@ -141,6 +143,7 @@ public partial class Program
         app.MapNotificationEndpoints();
         app.MapAdminEndpoints();
         app.MapCustomDietEndpoints();
+        app.MapI18nEndpoints();
         app.MapRazorPages();
 
         // Nightly candidate-pool warm-up when a Hangfire server is configured (task 1.4).
@@ -257,7 +260,7 @@ public partial class Program
             {
                 var decision = await limits.CheckPatternSwitchAsync(userId);
                 if (!decision.Allowed)
-                    return Results.Json(new UpgradeRequiredResponse("upgrade_required", decision.Reason), statusCode: 402);
+                    return Results.Json(new UpgradeRequiredResponse("upgrade_required", "upgrade_required", decision.Reason), statusCode: 402);
             }
 
             if (profile is null)
@@ -304,6 +307,7 @@ public partial class Program
                 return Results.Json(new
                 {
                     error = "unknown_ingredient",
+                    messageKey = "error.unknown_ingredient",
                     message = $"Could not resolve '{request.IngredientName}'.",
                     suggestions,
                 }, statusCode: 422);
@@ -313,7 +317,7 @@ public partial class Program
             var ingredientId = resolution.IngredientId!.Value;
             var exists = await db.ProfileBlacklistItems.AnyAsync(i => i.UserId == userId && i.IngredientId == ingredientId);
             if (exists)
-                return Results.Json(new { error = "duplicate", message = "Ingredient is already on your blacklist." }, statusCode: 409);
+                return Results.Json(new { error = "duplicate", messageKey = "error.duplicate", message = "Ingredient is already on your blacklist." }, statusCode: 409);
 
             var item = new ProfileBlacklistItem
             {
@@ -385,4 +389,4 @@ public sealed record ProfileResponse(DietMode Mode, DietPreference Preference, i
 
 public sealed record BlacklistItemResponse(int Id, string CanonicalName);
 public sealed record AddBlacklistItemRequest(string IngredientName);
-public sealed record UpgradeRequiredResponse(string Error, string Message);
+public sealed record UpgradeRequiredResponse(string Error, string MessageKey, string Message);

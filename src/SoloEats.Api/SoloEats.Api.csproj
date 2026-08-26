@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Legal\**\*.md" />
+    <EmbeddedResource Include="Localization\*.json" />
   </ItemGroup>
 
   <ItemGroup>

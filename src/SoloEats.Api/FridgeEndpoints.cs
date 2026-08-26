@@ -28,7 +28,7 @@ public static class FridgeEndpoints
     {
         var result = await lookups.LookupAsync(barcode);
         return result is null
-            ? Results.NotFound(new { error = "unknown_barcode", message = "Product not found in Open Food Facts — add it manually." })
+            ? Results.NotFound(new { error = "unknown_barcode", messageKey = "error.unknown_barcode", message = "Product not found in Open Food Facts — add it manually." })
             : Results.Ok(new BarcodeLookupResponse(
                 result.Barcode, result.ProductName, result.Brand, result.SuggestedGrams,
                 result.IngredientId, result.CanonicalName, result.Resolved));
