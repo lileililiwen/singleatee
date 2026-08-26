@@ -1,0 +1,38 @@
+{
+  "mode": "LowFodmap",
+  "version": "1.0.0",
+  "rules": [
+    { "kind": "blacklist", "ingredient": "onion", "reason": "High in fructans; major FODMAP trigger." },
+    { "kind": "blacklist", "ingredient": "garlic", "reason": "High in fructans; major FODMAP trigger." },
+    { "kind": "blacklist", "ingredient": "wheat flour", "reason": "Wheat is high in fructans." },
+    { "kind": "blacklist", "ingredient": "bread", "reason": "Wheat bread is high in fructans." },
+    { "kind": "blacklist", "ingredient": "pasta", "reason": "Wheat pasta is high in fructans." },
+    { "kind": "blacklist", "ingredient": "milk", "reason": "High in lactose." },
+    { "kind": "blacklist", "ingredient": "cream", "reason": "High in lactose; use lactose-free alternatives." },
+    { "kind": "blacklist", "ingredient": "chickpeas", "reason": "Legumes are high in GOS." },
+    { "kind": "blacklist", "ingredient": "lentils", "reason": "Legumes are high in GOS." },
+    { "kind": "blacklist", "ingredient": "black beans", "reason": "Legumes are high in GOS." },
+    { "kind": "blacklist", "ingredient": "kidney beans", "reason": "Legumes are high in GOS." },
+    { "kind": "blacklist", "ingredient": "cauliflower", "reason": "High-FODMAP vegetable." },
+    { "kind": "blacklist", "ingredient": "mushroom", "reason": "High-FODMAP vegetable (use oyster mushrooms instead)." },
+    { "kind": "blacklist", "ingredient": "apple", "reason": "High in excess fructose." },
+    { "kind": "blacklist", "ingredient": "pear", "reason": "High in excess fructose." },
+    { "kind": "blacklist", "ingredient": "watermelon", "reason": "High-FODMAP fruit." },
+    { "kind": "blacklist", "ingredient": "honey", "reason": "High in excess fructose; use maple syrup." },
+    { "kind": "limit", "ingredient": "sweet potato", "thresholdGrams": 75, "reason": "Moderate FODMAP at larger servings." },
+    { "kind": "limit", "ingredient": "broccoli", "thresholdGrams": 90, "reason": "Broccoli heads become high-FODMAP in large servings." },
+    { "kind": "whitelist", "ingredient": "rice", "reason": "Low-FODMAP staple." },
+    { "kind": "whitelist", "ingredient": "eggs", "reason": "Protein that is naturally low-FODMAP." },
+    { "kind": "whitelist", "category": "Meat", "reason": "Unprocessed meat is low-FODMAP." },
+    { "kind": "whitelist", "ingredient": "spinach", "reason": "Low-FODMAP vegetable." },
+    { "kind": "whitelist", "ingredient": "carrot", "reason": "Low-FODMAP vegetable." },
+    { "kind": "whitelist", "ingredient": "tomato", "reason": "Low-FODMAP at common servings." },
+    { "kind": "whitelist", "ingredient": "cheddar cheese", "reason": "Hard cheeses are naturally lactose-free." }
+  ],
+  "macro": {
+    "carbsMinPct": 25, "carbsMaxPct": 60,
+    "fatMinPct": 20, "fatMaxPct": 50,
+    "proteinMinPct": 12, "proteinMaxPct": 35,
+    "tolerancePct": 5
+  }
+}

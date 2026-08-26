@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/shell.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>SoloEats — Weekly Plan</title>
+<style>
+  :root { --accent:#2f7d5c; --border:#ddd; --bg:#fafaf8; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; margin:0; background:var(--bg); color:#222; }
+  main { max-width:960px; margin:2rem auto; padding:0 1rem; }
+  h1 { font-size:1.4rem; } h3 { margin:.4rem 0 .2rem; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:.5rem 1rem; cursor:pointer; }
+  button.secondary { background:#888; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--border); border-radius:8px; }
+  th, td { border:1px solid var(--border); padding:.5rem; vertical-align:top; text-align:left; }
+  th { background:#f0f0ec; }
+  .badge { display:inline-block; font-size:.7rem; padding:.1rem .45rem; border-radius:99px; color:#fff; background:var(--accent); }
+  .badge.warn { background:#b8860b; }
+  .macrobar { height:8px; border-radius:4px; background:#e5e5e0; overflow:hidden; display:flex; margin-top:.25rem; }
+  .macrobar span { display:block; height:100%; }
+  .p { background:#4a7dbd; } .c { background:#c9a227; } .f { background:#b0563b; }
+  #list ul { list-style:none; padding-left:0; margin:.2rem 0 .8rem; }
+  #list li { display:flex; justify-content:space-between; border-bottom:1px dashed var(--border); padding:.2rem 0; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:8px; padding:1rem; margin-top:1rem; }
+  small { color:#666; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Weekly plan for one</h1>
+  <p>Stock-first, diet-compliant, waste-minimizing meals — generated for your profile.</p>
+  <p><a href="/fridge.html">Fridge</a> · <a href="/import.html">Import recipe</a> · <a href="/settings.html">Profile</a></p>
+
+  <div class="row" style="margin:.75rem 0">
+    <button id="generate">Generate plan</button>
+    <label>Days: <select id="days"><option>3</option><option>7</option></select></label>
+    <span id="status"></span>
+  </div>
+
+  <div id="plan"></div>
+  <div id="list" class="card" hidden>
+    <h3 style="margin-top:0">Shopping list <small>(netted against your fridge, grouped by aisle)</small></h3>
+    <div id="listBody"></div>
+    <button class="secondary" onclick="window.print()">Print / Save as PDF (Pro)</button>
+  </div>
+</main>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const status = (m) => $('status').textContent = m;
+let token = localStorage.getItem('token');
+const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  });
+  if (res.status === 409) location.href = '/settings.html';
+  return res;
+}
+
+function requireAuth() {
+  if (token) return true;
+  status('Sign in at the settings page first.');
+  return false;
+}
+
+$('generate').onclick = async () => {
+  if (!requireAuth()) return;
+  status('Generating… this can take a few seconds.');
+  $('plan').innerHTML = '';
+  const days = Number($('days').value);
+  const res = await api('/api/plans/generate', { method: 'POST', body: JSON.stringify({ days }) });
+  if (!res.ok) { status((await res.json()).message ?? 'Generation failed.'); return; }
+  render(await res.json());
+};
+
+async function loadLatest() {
+  if (!requireAuth()) return;
+  const plans = await (await api('/api/plans')).json();
+  if (plans.length) render(await (await api(`/api/plans/${plans[0].id}`)).json());
+}
+
+function macroBar(day) {
+  const total = Math.max(day.proteinGrams * 4 + day.carbsGrams * 4 + day.fatGrams * 9, 1);
+  const seg = (g, f) => `<span class="${f}" style="width:${(g * 4 * 100 / total).toFixed(1)}%"></span>`;
+  // fat uses ×9 but bar is proportional share of energy; approximate with ×4 scaling normalized by total above
+  return `<div class="macrobar">${seg(day.proteinGrams,'p')}${seg(day.carbsGrams,'c')}${seg(day.fatGrams,'f')}</div>`;
+}
+
+function render(plan) {
+  status('');
+  let html = `<table><tr><th></th>${dayNames.slice(0, plan.days).map(d => `<th>${d}</th>`).join('')}</tr>`;
+  for (const type of ['Breakfast', 'Lunch', 'Dinner']) {
+    html += `<tr><th>${type}</th>`;
+    for (let d = 0; d < plan.days; d++) {
+      const meal = plan.meals.find(m => m.dayIndex === d && m.type === type);
+      html += '<td>';
+      if (meal) {
+        const badge = meal.verdict === 'Compliant' ? '<span class="badge">fits</span>'
+          : `<span class="badge warn">${meal.verdict}</span>`;
+        html += `${badge}<br><b>${meal.title}</b><br><small>${meal.kcal} kcal · P${meal.proteinGrams} C${meal.carbsGrams} F${meal.fatGrams}</small><br>
+          <button class="secondary" style="padding:.15rem .5rem;font-size:.75rem" onclick="window.__swap(${plan.id},${meal.id})">swap</button>
+          <button class="secondary" style="padding:.15rem .5rem;font-size:.75rem" onclick="window.__cooked(${plan.id},${meal.id})">cooked</button>`;
+      }
+      html += '</td>';
+    }
+    html += '</tr>';
+  }
+  html += '</table>';
+
+  html += '<div class="card"><h3>Daily macros</h3>' + plan.dailyMacros.map(d =>
+    `<small>Day ${d.dayIndex + 1}: ${Math.round(d.kcal)} kcal · P ${Math.round(d.proteinGrams)} g · C ${Math.round(d.carbsGrams)} g · F ${Math.round(d.fatGrams)} g</small>${macroBar(d)}`
+  ).join('<br>') + '</div>';
+
+  $('plan').innerHTML = html;
+
+  if (plan.shoppingList?.length) {
+    $('list').hidden = false;
+    $('listBody').innerHTML = plan.shoppingList.map(s =>
+      `<h3>${s.aisle}</h3><ul>` +
+      s.items.map(i => `<li><span>${i.canonicalName}</span><span>buy ${Math.round(i.gramsToBuy)} g <small>(need ${Math.round(i.gramsNeeded)} g)</small></span></li>`).join('') +
+      '</ul>').join('');
+  }
+}
+
+window.__swap = async (planId, mealId) => {
+  render(await (await api(`/api/plans/${planId}/swap`, { method: 'POST', body: JSON.stringify({ plannedMealId: mealId }) })).json());
+};
+window.__cooked = async (planId, mealId) => {
+  const r = await (await api(`/api/plans/${planId}/mark-cooked`, { method: 'POST', body: JSON.stringify({ plannedMealId: mealId }) })).json();
+  status(r.shortfall > 0 ? `Marked cooked. ${Math.round(r.shortfall)} g weren't in your fridge.` : 'Marked cooked — fridge updated.');
+};
+
+if (token) loadLatest().catch(() => {});
+</script>
+<script src="/layout.js" defer></script>
+</body>
+</html>

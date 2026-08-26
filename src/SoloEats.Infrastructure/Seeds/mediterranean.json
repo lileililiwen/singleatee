@@ -1,0 +1,35 @@
+{
+  "mode": "Mediterranean",
+  "version": "1.0.0",
+  "rules": [
+    { "kind": "blacklist", "category": "Additive", "reason": "Mediterranean diet limits processed foods and additives." },
+    { "kind": "blacklist", "ingredient": "bacon", "reason": "Processed meat; Mediterranean limits processed meats." },
+    { "kind": "blacklist", "ingredient": "sausage", "reason": "Processed meat; Mediterranean limits processed meats." },
+    { "kind": "blacklist", "ingredient": "hot dog", "reason": "Processed meat; Mediterranean limits processed meats." },
+    { "kind": "blacklist", "ingredient": "ham", "reason": "Processed meat; Mediterranean limits processed meats." },
+    { "kind": "blacklist", "ingredient": "salami", "reason": "Processed meat; Mediterranean limits processed meats." },
+    { "kind": "blacklist", "ingredient": "margarine", "reason": "Use olive oil instead of processed fats." },
+    { "kind": "blacklist", "ingredient": "shortening", "reason": "Processed fat; use olive oil instead." },
+    { "kind": "limit", "category": "Meat", "thresholdGrams": 150, "reason": "Red meat should be limited in the Mediterranean pattern." },
+    { "kind": "limit", "ingredient": "butter", "thresholdGrams": 15, "reason": "Prefer olive oil over butter." },
+    { "kind": "limit", "ingredient": "white rice", "thresholdGrams": 200, "reason": "Favor whole grains over refined staples." },
+    { "kind": "whitelist", "category": "Fat", "reason": "Healthy fats (especially olive oil) are central to the Mediterranean pattern." },
+    { "kind": "whitelist", "category": "Vegetable", "reason": "Vegetables are a priority food group." },
+    { "kind": "whitelist", "category": "Fruit", "reason": "Fruits are a priority food group." },
+    { "kind": "whitelist", "ingredient": "salmon", "reason": "Fish is a priority protein." },
+    { "kind": "whitelist", "ingredient": "tuna", "reason": "Fish is a priority protein." },
+    { "kind": "whitelist", "ingredient": "sardines", "reason": "Fish is a priority protein." },
+    { "kind": "whitelist", "ingredient": "cod", "reason": "Fish is a priority protein." },
+    { "kind": "whitelist", "ingredient": "shrimp", "reason": "Seafood is a priority protein." },
+    { "kind": "whitelist", "ingredient": "olive oil", "reason": "Signature fat of the Mediterranean pattern." },
+    { "kind": "whitelist", "ingredient": "chickpeas", "reason": "Legumes are a priority food group." },
+    { "kind": "whitelist", "ingredient": "lentils", "reason": "Legumes are a priority food group." },
+    { "kind": "whitelist", "ingredient": "black beans", "reason": "Legumes are a priority food group." }
+  ],
+  "macro": {
+    "carbsMinPct": 35, "carbsMaxPct": 60,
+    "fatMinPct": 25, "fatMaxPct": 45,
+    "proteinMinPct": 12, "proteinMaxPct": 30,
+    "tolerancePct": 5
+  }
+}

@@ -1,0 +1,14 @@
+@page "/{key:regex(^(privacy|terms|refund)$)}"
+@model SoloEats.Api.Pages.Legal.LegalPageModel
+@{
+    ViewData["Title"] = $"{Model.Document.Title} — SoloEats";
+    ViewData["Description"] = $"{Model.Document.Title} for SoloEats, version {Model.Document.Version}, effective {Model.Document.Effective}.";
+}
+@section Head {
+  <meta name="description" content="@ViewData["Description"]">
+}
+<article class="legal">
+  <h1>@Model.Document.Title</h1>
+  <p><small>Version @Model.Document.Version · Effective @Model.Document.Effective</small></p>
+  @Html.Raw(Model.Document.Html)
+</article>

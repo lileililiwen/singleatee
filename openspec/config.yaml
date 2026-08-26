@@ -1,0 +1,21 @@
+schema: spec-driven
+
+context: |
+  Product: SoloEats — dietary planning SaaS for singles living alone in Europe/North America.
+  Core logic across all features: single-serving portions, waste prevention, ingredient reuse.
+  Tech stack: C# / .NET 8 (ASP.NET Core Web API), Blazor or React frontend, PostgreSQL,
+  EF Core, background workers (Hangfire) for AI parsing jobs, Stripe billing, OpenAI-compatible
+  LLM API for recipe parsing/validation/substitution. PWA optional. No native apps, no community/UGC.
+  Monetization: subscription only (Free vs Pro $5.99/mo, $49.99/yr).
+  Domain: 7 dietary modes (Standard, Mediterranean, Keto, Vegetarian, Vegan, Gluten-free, Low-FODMAP).
+
+rules:
+  proposal:
+    - Keep proposals under 500 words
+    - Always include a "Non-goals" section
+  specs:
+    - Use RFC 2119 keywords (MUST/SHOULD/MAY) in requirement text
+    - Every requirement needs at least one #### Scenario block
+  tasks:
+    - Break tasks into chunks of max 2 hours
+    - Group tasks by milestone with checkbox lists

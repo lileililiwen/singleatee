@@ -1,0 +1,11 @@
+{
+  "mode": "Standard",
+  "version": "1.0.0",
+  "rules": [],
+  "macro": {
+    "carbsMinPct": 20, "carbsMaxPct": 65,
+    "fatMinPct": 15, "fatMaxPct": 45,
+    "proteinMinPct": 10, "proteinMaxPct": 35,
+    "tolerancePct": 5
+  }
+}

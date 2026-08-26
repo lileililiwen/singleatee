@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/shell.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>SoloEats — Import Recipe</title>
+<style>
+  :root { --accent:#2f7d5c; --ok:#2f7d5c; --warn:#b8860b; --bad:#a33; --border:#ddd; --bg:#fafaf8; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; margin:0; background:var(--bg); color:#222; }
+  main { max-width:720px; margin:2rem auto; padding:0 1rem; }
+  h1 { font-size:1.4rem; }
+  input[type=url], textarea { width:100%; padding:.55rem; border:1px solid var(--border); border-radius:6px; font:inherit; }
+  textarea { min-height:180px; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:.6rem 1.2rem; font-size:1rem; cursor:pointer; margin-top:.5rem; }
+  button.secondary { background:#888; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:8px; padding:1rem; margin-top:1rem; }
+  .verdict-Compliant { color:var(--ok); font-weight:600; }
+  .verdict-MinorConflict { color:var(--warn); font-weight:600; }
+  .verdict-NonCompliant, .error { color:var(--bad); font-weight:600; }
+  details { margin:.35rem 0; }
+  summary { cursor:pointer; }
+  .conflict { background:#fff7e6; border-left:3px solid var(--warn); padding:.25rem .5rem; margin:.25rem 0; }
+  ul { margin:.4rem 0; padding-left:1.2rem; }
+  #status { min-height:1.3em; margin:.5rem 0; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Import a recipe</h1>
+  <p>Paste any recipe URL — we parse it, check it against your diet, and save it to your library.</p>
+
+  <input type="url" id="url" placeholder="https://www.example.com/recipe/...">
+  <button id="importBtn">Import from URL</button>
+  <details><summary>Site blocked you? Paste the recipe text instead.</summary>
+    <textarea id="pasteText" placeholder="Paste ingredients and steps here..."></textarea>
+    <button id="importTextBtn" class="secondary">Import pasted text</button>
+  </details>
+
+  <p id="status"></p>
+  <div id="result"></div>
+  <p><a href="/settings.html">Diet profile settings</a></p>
+</main>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const status = (msg) => $('status').textContent = msg;
+let token = localStorage.getItem('token');
+
+async function api(path, options = {}) {
+  return fetch(path, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
+  });
+}
+
+function requireAuth() {
+  if (token) return true;
+  status('Sign in first at the settings page.');
+  return false;
+}
+
+$('importBtn').onclick = async () => {
+  if (!requireAuth()) return;
+  const url = $('url').value.trim();
+  if (!url) return;
+  status('Importing…');
+  $('result').innerHTML = '';
+  const res = await api('/api/imports/', { method: 'POST', body: JSON.stringify({ url }) });
+  if (!res.ok) { status((await res.json()).detail || 'Import failed.'); return; }
+  const job = await res.json();
+  await poll(job.id);
+};
+
+$('importTextBtn').onclick = async () => {
+  if (!requireAuth()) return;
+  const text = $('pasteText').value.trim();
+  if (!text) return;
+  status('Parsing pasted recipe…');
+  $('result').innerHTML = '';
+  const res = await api('/api/imports/text', { method: 'POST', body: JSON.stringify({ text }) });
+  render(await res.json());
+};
+
+async function poll(jobId) {
+  for (;;) {
+    const job = await (await api(`/api/imports/${jobId}`)).json();
+    if (['Done', 'Rejected', 'Failed'].includes(job.status)) {
+      await renderJob(job);
+      return;
+    }
+    status(`Working… (${job.status.toLowerCase()})`);
+    await new Promise(r => setTimeout(r, 800));
+  }
+}
+
+async function renderJob(job) {
+  if (job.recipeId) {
+    const recipe = await (await api(`/api/recipes/${job.recipeId}`)).json();
+    render(recipe);
+    return;
+  }
+  status('');
+  $('result').innerHTML = `<div class="card"><span class="${job.status === 'Rejected' ? 'verdict-NonCompliant' : 'error'}">${job.status}</span><p>${job.error ?? ''}</p></div>`;
+}
+
+function render(r) {
+  status('');
+  if (r.error) { $('result').innerHTML = `<div class="card"><span class="error">${r.error}</span><p>${r.message ?? ''}</p></div>`; return; }
+
+  const verdictClass = r.verdict === 'Compliant' ? 'verdict-Compliant' : r.verdict === 'MinorConflict' ? 'verdict-MinorConflict' : 'verdict-NonCompliant';
+  let html = `<div class="card">
+    <h2 style="margin:0 0 .25rem">${r.title}</h2>
+    <span class="${verdictClass}">${r.verdict}</span> · ${r.originalServings} servings
+    ${r.prepMinutes ? `· prep ${r.prepMinutes} min` : ''}${r.cookMinutes ? `· cook ${r.cookMinutes} min` : ''}
+    <p><a href="${r.sourceUrl}" rel="noopener">Source</a></p>`;
+
+  if (r.conflictSummary?.length)
+    html += r.conflictSummary.map(c => `<div class="conflict">⚠ ${c}</div>`).join('');
+
+  const servingsBar = `
+    <div style="margin:.5rem 0">
+      <b>Servings:</b>
+      ${[1,2,3,4].map(n => `<button class="secondary sv" data-n="${n}" style="padding:.25rem .6rem;margin-right:.25rem"
+        title="Seasonings scale sub-linearly (not divided) so the dish stays flavorful — that's why 1-serving amounts look bigger than a plain division.">${n}</button>`).join('')}
+      <small>(seasonings don't divide linearly — hover to see why)</small>
+    </div>`;
+  html += servingsBar;
+  html += `<h3>Ingredients</h3><ul>` +
+    r.ingredients.map((i, idx) => `<li data-id="${i.id}" data-idx="${idx}">${i.rawLine}${i.grams ? ` <small>(${Math.round(i.grams)} g)</small>` : ''}</li>`).join('') +
+    `</ul><h3>Steps</h3><ol>` + r.steps.map(s => `<li>${s}</li>`).join('') + `</ol></div>`;
+  $('result').innerHTML = html;
+
+  // Serving selector: re-render quantities live without altering the stored recipe.
+  for (const btn of document.querySelectorAll('.sv')) {
+    if (Number(btn.dataset.n) === r.originalServings) btn.style.background = 'var(--accent)';
+    btn.onclick = async () => {
+      const scaled = await (await api(`/api/recipes/${r.id}/servings?n=${btn.dataset.n}`)).json();
+      for (const el of document.querySelectorAll('#result li[data-idx]')) {
+        const item = scaled.ingredients[Number(el.dataset.idx)];
+        if (!item) continue;
+        const qty = item.toTaste ? 'to taste' : item.scaledGrams ? `${Math.round(item.scaledGrams)} g` : '';
+        const guidance = item.guidance ? ` <small>(${item.guidance})</small>` : '';
+        el.innerHTML = `${item.rawLine} <b>${qty}</b>${guidance}`;
+      }
+      for (const b of document.querySelectorAll('.sv')) b.style.background = '#888';
+      btn.style.background = 'var(--accent)';
+    };
+  }
+
+  // Offer substitutes for conflicting ingredients.
+  for (const conflict of r.conflictSummary ?? []) {
+    const name = conflict.split(':')[0].trim().replace(/\s*\(.*\)\s*/, '');
+    const li = [...document.querySelectorAll('#result li')].find(el =>
+      el.textContent.toLowerCase().includes(name.toLowerCase()));
+    if (!li) continue;
+    const btn = Object.assign(document.createElement('button'), { textContent: 'Find substitute', className: 'secondary' });
+    btn.onclick = () => suggestSubstitutes(r.id, li.dataset.id, li);
+    li.append(btn);
+  }
+}
+
+async function suggestSubstitutes(recipeId, ingredientId, li) {
+  const suggestions = await (await api(`/api/recipes/${recipeId}/substitutions?ingredientId=${ingredientId}`)).json();
+  if (!suggestions.length) { li.append(Object.assign(document.createElement('p'), { textContent: 'No verified substitutes found.' })); return; }
+  const row = document.createElement('div');
+  row.className = 'row';
+  for (const s of suggestions) {
+    const btn = Object.assign(document.createElement('button'), { textContent: s.name, className: 'secondary' });
+    btn.onclick = async () => {
+      const updated = await (await api(`/api/recipes/${recipeId}/substitute`, {
+        method: 'POST',
+        body: JSON.stringify({ recipeIngredientId: Number(ingredientId), substituteName: s.name }),
+      })).json();
+      render(updated);
+    };
+    row.append(btn);
+  }
+  li.append(row);
+}
+</script>
+<script src="/layout.js" defer></script>
+</body>
+</html>

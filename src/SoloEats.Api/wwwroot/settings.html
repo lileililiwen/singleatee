@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/shell.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>SoloEats — Diet Profile</title>
+<style>
+  :root { --accent: #2f7d5c; --border: #ddd; --bg: #fafaf8; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; background: var(--bg); color: #222; }
+  main { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; }
+  fieldset { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1.25rem; padding: 1rem; }
+  legend { font-weight: 600; padding: 0 .4rem; }
+  label { display: block; margin: .35rem 0; cursor: pointer; }
+  input[type=number], select, input[type=text] { width: 100%; padding: .5rem; border: 1px solid var(--border); border-radius: 6px; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: .6rem 1.2rem; font-size: 1rem; cursor: pointer; }
+  button.secondary { background: #888; }
+  ul#blacklist { list-style: none; padding: 0; }
+  ul#blacklist li { display: flex; justify-content: space-between; align-items: center; padding: .35rem 0; border-bottom: 1px solid var(--border); }
+  #status { min-height: 1.4em; margin-top: .75rem; color: #a33; }
+  .row { display: flex; gap: .5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Your diet profile</h1>
+  <p>Set this up once — every feature adapts to it.</p>
+
+  <fieldset id="auth">
+    <legend>Sign in</legend>
+    <input type="text" id="email" placeholder="email" autocomplete="username">
+    <div class="row" style="margin:.5rem 0">
+      <input type="password" id="password" placeholder="password (min 8 chars)" autocomplete="current-password">
+    </div>
+    <button id="register">Create account</button>
+    <button id="login" class="secondary">Sign in</button>
+  </fieldset>
+
+  <form id="profileForm" hidden>
+    <fieldset>
+      <legend>Dietary pattern</legend>
+      <label><input type="radio" name="mode" value="Standard"> Standard</label>
+      <label><input type="radio" name="mode" value="Mediterranean"> Mediterranean</label>
+      <label><input type="radio" name="mode" value="Keto"> Keto</label>
+      <label><input type="radio" name="mode" value="Vegetarian"> Vegetarian</label>
+      <label><input type="radio" name="mode" value="Vegan"> Vegan</label>
+      <label><input type="radio" name="mode" value="GlutenFree"> Gluten-free</label>
+      <label><input type="radio" name="mode" value="LowFodmap"> Low-FODMAP</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Goals</legend>
+      <label>Daily calorie target (kcal, optional)
+        <input type="number" id="calories" min="800" max="6000" placeholder="e.g. 1800">
+      </label>
+      <label>Preference
+        <select id="preference">
+          <option value="None">No preference</option>
+          <option value="HighProtein">High protein</option>
+          <option value="FatLoss">Fat loss</option>
+          <option value="Maintenance">Maintenance</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Foods to avoid (allergies & dislikes)</legend>
+      <ul id="blacklist"></ul>
+      <div class="row">
+        <input type="text" id="avoidInput" placeholder="e.g. peanuts">
+        <button type="button" id="addAvoid">Add</button>
+      </div>
+    </fieldset>
+
+    <button type="submit">Save profile</button>
+  </form>
+  <p id="status"></p>
+</main>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const status = (msg) => $('status').textContent = msg;
+let token = localStorage.getItem('token');
+
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
+  });
+  if (!res.ok && res.status === 409) {
+    const body = await res.json().catch(() => ({}));
+    if (body.error === 'setup_required') showOnboarding();
+  }
+  return res;
+}
+
+function authBody() {
+  return JSON.stringify({ email: $('email').value.trim(), password: $('password').value });
+}
+
+async function authenticate(endpoint) {
+  status('');
+  const res = await api(`/api/auth/${endpoint}`, { method: 'POST', body: authBody() });
+  if (!res.ok) { status('Sign-in failed (check email/password).'); return; }
+  token = (await res.json()).token;
+  localStorage.setItem('token', token);
+  await loadProfile();
+}
+
+$('register').onclick = () => authenticate('register');
+$('login').onclick = () => authenticate('login');
+
+async function loadProfile() {
+  const res = await api('/api/me/profile');
+  if (res.status === 409 || res.status === 404) { showOnboarding(); return; }
+  if (!res.ok) { status('Could not load profile.'); return; }
+  const p = await res.json();
+  document.querySelector(`input[name=mode][value="${p.mode}"]`).checked = true;
+  $('preference').value = p.preference;
+  if (p.dailyCalorieTarget) $('calories').value = p.dailyCalorieTarget;
+  $('profileForm').hidden = false;
+  $('auth').hidden = true;
+  await loadBlacklist();
+}
+
+function showOnboarding() {
+  $('profileForm').hidden = false;
+  $('auth').hidden = true;
+}
+
+$('profileForm').onsubmit = async (e) => {
+  e.preventDefault();
+  status('');
+  const mode = document.querySelector('input[name=mode]:checked')?.value;
+  if (!mode) { status('Pick a dietary pattern.'); return; }
+  const res = await api('/api/me/profile', {
+    method: 'PUT',
+    body: JSON.stringify({
+      mode,
+      preference: $('preference').value,
+      dailyCalorieTarget: $('calories').value ? Number($('calories').value) : null,
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    status(body.message || body.reason || 'Save failed.');
+    return;
+  }
+  status('Saved.');
+};
+
+async function loadBlacklist() {
+  const res = await api('/api/me/blacklist');
+  if (!res.ok) return;
+  const items = await res.json();
+  $('blacklist').innerHTML = '';
+  for (const item of items) {
+    const li = document.createElement('li');
+    li.append(Object.assign(document.createElement('span'), { textContent: item.canonicalName }));
+    const btn = Object.assign(document.createElement('button'), { textContent: 'Remove', className: 'secondary' });
+    btn.onclick = async () => {
+      await api(`/api/me/blacklist/${item.id}`, { method: 'DELETE' });
+      await loadBlacklist();
+    };
+    li.append(btn);
+    $('blacklist').append(li);
+  }
+}
+
+$('addAvoid').onclick = async () => {
+  status('');
+  const name = $('avoidInput').value.trim();
+  if (!name) return;
+  const res = await api('/api/me/blacklist', { method: 'POST', body: JSON.stringify({ ingredientName: name }) });
+  if (res.status === 422) {
+    const body = await res.json();
+    status(`${body.message} Did you mean: ${body.suggestions.join(', ') || '—'}?`);
+    return;
+  }
+  if (res.status === 409) { status('Already on your blacklist.'); return; }
+  $('avoidInput').value = '';
+  await loadBlacklist();
+};
+
+if (token) loadProfile().catch(() => {});
+</script>
+<script src="/layout.js" defer></script>
+</body>
+</html>

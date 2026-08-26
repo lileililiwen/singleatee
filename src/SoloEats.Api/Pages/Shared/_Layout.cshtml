@@ -1,0 +1,48 @@
+@using SoloEats.Api.Legal
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    string Active(string prefix) => path.StartsWith(prefix) ? "aria-current=\"page\" class=\"active\"" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@(ViewData["Title"] ?? "SoloEats")</title>
+  @await RenderSectionAsync("Head", required: false)
+  <link rel="stylesheet" href="/shell.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">SoloEats</a>
+  <nav>
+    <a href="/" @Active("/")>Home</a>
+    <a href="/import.html" @Active("/import")>Import</a>
+    <a href="/fridge.html" @Active("/fridge")>Fridge</a>
+    <a href="/planner.html" @Active("/planner")>Plan</a>
+    <a href="/dashboard.html" @Active("/dashboard")>Dashboard</a>
+    <a href="/settings.html" @Active("/settings")>Settings</a>
+  </nav>
+</header>
+<main>
+  @RenderBody()
+</main>
+<footer>
+  <div>
+    <a href="/privacy">Privacy Policy</a> ·
+    <a href="/terms">Terms of Service</a> ·
+    <a href="/refund">Refund Policy</a>
+  </div>
+  <small>© 2026 SoloEats — cooking for one, without the waste.</small>
+</footer>
+<script src="/layout.js" defer></script>
+<script>
+  // Register the service worker for PWA installability.
+  if ('serviceWorker' in navigator) {
+    addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  }
+</script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

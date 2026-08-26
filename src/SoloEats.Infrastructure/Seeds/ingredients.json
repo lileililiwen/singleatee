@@ -1,0 +1,2627 @@
+[
+  {
+    "name": "chicken breast",
+    "category": "meat",
+    "kcal": 165,
+    "protein": 31,
+    "carbs": 0,
+    "fat": 3.6,
+    "aliases": [
+      "boneless chicken breast",
+      "chicken breasts"
+    ]
+  },
+  {
+    "name": "chicken thigh",
+    "category": "meat",
+    "kcal": 209,
+    "protein": 26,
+    "carbs": 0,
+    "fat": 10.9,
+    "aliases": [
+      "chicken thighs",
+      "boneless chicken thigh"
+    ]
+  },
+  {
+    "name": "chicken drumstick",
+    "category": "meat",
+    "kcal": 172,
+    "protein": 24,
+    "carbs": 0,
+    "fat": 8.1,
+    "countable": true,
+    "aliases": [
+      "drumsticks",
+      "chicken drumsticks"
+    ]
+  },
+  {
+    "name": "whole chicken",
+    "category": "meat",
+    "kcal": 215,
+    "protein": 27,
+    "carbs": 0,
+    "fat": 12,
+    "countable": true,
+    "aliases": [
+      "roast chicken"
+    ]
+  },
+  {
+    "name": "ground beef",
+    "category": "meat",
+    "kcal": 250,
+    "protein": 26,
+    "carbs": 0,
+    "fat": 15,
+    "aliases": [
+      "beef mince",
+      "minced beef",
+      "ground chuck",
+      "hamburger meat"
+    ]
+  },
+  {
+    "name": "beef steak",
+    "category": "meat",
+    "kcal": 271,
+    "protein": 25,
+    "carbs": 0,
+    "fat": 19,
+    "countable": true,
+    "aliases": [
+      "steak",
+      "sirloin steak",
+      "ribeye",
+      "ribeye steak",
+      "flank steak",
+      "sirloin"
+    ]
+  },
+  {
+    "name": "pork chop",
+    "category": "meat",
+    "kcal": 231,
+    "protein": 26,
+    "carbs": 0,
+    "fat": 13,
+    "countable": true,
+    "aliases": [
+      "pork chops"
+    ]
+  },
+  {
+    "name": "pork tenderloin",
+    "category": "meat",
+    "kcal": 143,
+    "protein": 26,
+    "carbs": 0,
+    "fat": 3.5,
+    "aliases": [
+      "pork loin"
+    ]
+  },
+  {
+    "name": "bacon",
+    "category": "meat",
+    "kcal": 541,
+    "protein": 37,
+    "carbs": 1.4,
+    "fat": 42,
+    "aliases": [
+      "streaky bacon",
+      "bacon strips"
+    ]
+  },
+  {
+    "name": "ham",
+    "category": "meat",
+    "kcal": 145,
+    "protein": 21,
+    "carbs": 1.5,
+    "fat": 6,
+    "aliases": [
+      "deli ham",
+      "sliced ham"
+    ]
+  },
+  {
+    "name": "sausage",
+    "category": "meat",
+    "kcal": 301,
+    "protein": 13,
+    "carbs": 2.4,
+    "fat": 27,
+    "countable": true,
+    "aliases": [
+      "sausages",
+      "italian sausage",
+      "bratwurst"
+    ]
+  },
+  {
+    "name": "hot dog",
+    "category": "meat",
+    "kcal": 290,
+    "protein": 11,
+    "carbs": 4,
+    "fat": 26,
+    "countable": true,
+    "aliases": [
+      "hot dogs",
+      "frankfurter",
+      "wiener"
+    ]
+  },
+  {
+    "name": "salami",
+    "category": "meat",
+    "kcal": 336,
+    "protein": 22,
+    "carbs": 2.4,
+    "fat": 26,
+    "aliases": [
+      "genoa salami"
+    ]
+  },
+  {
+    "name": "turkey breast",
+    "category": "meat",
+    "kcal": 135,
+    "protein": 30,
+    "carbs": 0,
+    "fat": 1,
+    "aliases": [
+      "turkey",
+      "ground turkey",
+      "turkey mince"
+    ]
+  },
+  {
+    "name": "lamb chop",
+    "category": "meat",
+    "kcal": 282,
+    "protein": 25,
+    "carbs": 0,
+    "fat": 20,
+    "countable": true,
+    "aliases": [
+      "lamb chops",
+      "lamb"
+    ]
+  },
+  {
+    "name": "duck breast",
+    "category": "meat",
+    "kcal": 404,
+    "protein": 23,
+    "carbs": 0,
+    "fat": 34,
+    "aliases": [
+      "duck"
+    ]
+  },
+  {
+    "name": "salmon",
+    "category": "meat",
+    "kcal": 208,
+    "protein": 20,
+    "carbs": 0,
+    "fat": 13,
+    "aliases": [
+      "salmon fillet",
+      "smoked salmon",
+      "salmon filet"
+    ]
+  },
+  {
+    "name": "tuna",
+    "category": "meat",
+    "kcal": 132,
+    "protein": 28,
+    "carbs": 0,
+    "fat": 1.3,
+    "aliases": [
+      "canned tuna",
+      "tuna steak",
+      "tuna can"
+    ]
+  },
+  {
+    "name": "cod",
+    "category": "meat",
+    "kcal": 82,
+    "protein": 18,
+    "carbs": 0,
+    "fat": 0.7,
+    "aliases": [
+      "cod fillet",
+      "cod filet"
+    ]
+  },
+  {
+    "name": "shrimp",
+    "category": "meat",
+    "kcal": 99,
+    "protein": 24,
+    "carbs": 0.2,
+    "fat": 0.3,
+    "aliases": [
+      "prawns",
+      "prawn",
+      "shrimps"
+    ]
+  },
+  {
+    "name": "sardines",
+    "category": "meat",
+    "kcal": 208,
+    "protein": 25,
+    "carbs": 0,
+    "fat": 11,
+    "aliases": [
+      "canned sardines",
+      "sardine"
+    ]
+  },
+  {
+    "name": "trout",
+    "category": "meat",
+    "kcal": 141,
+    "protein": 20,
+    "carbs": 0,
+    "fat": 6.2,
+    "aliases": [
+      "rainbow trout"
+    ]
+  },
+  {
+    "name": "tilapia",
+    "category": "meat",
+    "kcal": 96,
+    "protein": 20,
+    "carbs": 0,
+    "fat": 1.7,
+    "aliases": [
+      "tilapia fillet"
+    ]
+  },
+  {
+    "name": "mackerel",
+    "category": "meat",
+    "kcal": 205,
+    "protein": 19,
+    "carbs": 0,
+    "fat": 14,
+    "aliases": [
+      "smoked mackerel"
+    ]
+  },
+  {
+    "name": "anchovy",
+    "category": "meat",
+    "kcal": 131,
+    "protein": 20,
+    "carbs": 0,
+    "fat": 4.8,
+    "aliases": [
+      "anchovies",
+      "anchovy paste"
+    ]
+  },
+  {
+    "name": "mussels",
+    "category": "meat",
+    "kcal": 86,
+    "protein": 12,
+    "carbs": 3.7,
+    "fat": 2.2,
+    "aliases": [
+      "mussel"
+    ]
+  },
+  {
+    "name": "scallops",
+    "category": "meat",
+    "kcal": 111,
+    "protein": 20,
+    "carbs": 5.4,
+    "fat": 0.8,
+    "aliases": [
+      "scallop"
+    ]
+  },
+  {
+    "name": "rice",
+    "category": "staple",
+    "kcal": 360,
+    "protein": 7,
+    "carbs": 79,
+    "fat": 0.9,
+    "fodmap": "Low",
+    "aliases": [
+      "long grain rice",
+      "jasmine rice",
+      "basmati rice",
+      "white rice"
+    ]
+  },
+  {
+    "name": "brown rice",
+    "category": "staple",
+    "kcal": 362,
+    "protein": 7.5,
+    "carbs": 76,
+    "fat": 2.7,
+    "fodmap": "Low"
+  },
+  {
+    "name": "pasta",
+    "category": "staple",
+    "kcal": 371,
+    "protein": 13,
+    "carbs": 75,
+    "fat": 1.5,
+    "aliases": [
+      "spaghetti",
+      "penne",
+      "fettuccine",
+      "macaroni",
+      "linguine",
+      "tagliatelle",
+      "noodles"
+    ]
+  },
+  {
+    "name": "egg noodles",
+    "category": "staple",
+    "kcal": 384,
+    "protein": 13,
+    "carbs": 72,
+    "fat": 4.5
+  },
+  {
+    "name": "bread",
+    "category": "staple",
+    "kcal": 265,
+    "protein": 9,
+    "carbs": 49,
+    "fat": 3.2,
+    "countable": true,
+    "aliases": [
+      "white bread",
+      "sourdough bread",
+      "loaf",
+      "slice of bread",
+      "toast"
+    ]
+  },
+  {
+    "name": "tortilla",
+    "category": "staple",
+    "kcal": 310,
+    "protein": 8,
+    "carbs": 51,
+    "fat": 8,
+    "countable": true,
+    "aliases": [
+      "flour tortilla",
+      "tortillas",
+      "wrap"
+    ]
+  },
+  {
+    "name": "corn tortilla",
+    "category": "staple",
+    "kcal": 218,
+    "protein": 5.7,
+    "carbs": 45,
+    "fat": 2.9,
+    "countable": true
+  },
+  {
+    "name": "oats",
+    "category": "staple",
+    "kcal": 389,
+    "protein": 17,
+    "carbs": 66,
+    "fat": 7,
+    "fodmap": "Medium",
+    "fodmapSafeGrams": 45,
+    "aliases": [
+      "rolled oats",
+      "porridge oats",
+      "oatmeal"
+    ]
+  },
+  {
+    "name": "quinoa",
+    "category": "staple",
+    "kcal": 368,
+    "protein": 14,
+    "carbs": 64,
+    "fat": 6.1,
+    "fodmap": "Low"
+  },
+  {
+    "name": "couscous",
+    "category": "staple",
+    "kcal": 376,
+    "protein": 13,
+    "carbs": 77,
+    "fat": 0.6
+  },
+  {
+    "name": "bulgur",
+    "category": "staple",
+    "kcal": 342,
+    "protein": 12,
+    "carbs": 76,
+    "fat": 1.3
+  },
+  {
+    "name": "barley",
+    "category": "staple",
+    "kcal": 354,
+    "protein": 12,
+    "carbs": 73,
+    "fat": 2.3
+  },
+  {
+    "name": "rye",
+    "category": "staple",
+    "kcal": 338,
+    "protein": 15,
+    "carbs": 76,
+    "fat": 2.5
+  },
+  {
+    "name": "rye bread",
+    "category": "staple",
+    "kcal": 259,
+    "protein": 9,
+    "carbs": 48,
+    "fat": 3.3
+  },
+  {
+    "name": "wheat flour",
+    "category": "staple",
+    "kcal": 364,
+    "protein": 10,
+    "carbs": 76,
+    "fat": 1,
+    "aliases": [
+      "flour"
+    ]
+  },
+  {
+    "name": "all-purpose flour",
+    "category": "staple",
+    "kcal": 364,
+    "protein": 10,
+    "carbs": 76,
+    "fat": 1,
+    "aliases": [
+      "plain flour"
+    ]
+  },
+  {
+    "name": "whole wheat flour",
+    "category": "staple",
+    "kcal": 340,
+    "protein": 13,
+    "carbs": 72,
+    "fat": 2.5
+  },
+  {
+    "name": "cornmeal",
+    "category": "staple",
+    "kcal": 362,
+    "protein": 8.1,
+    "carbs": 76,
+    "fat": 3.6,
+    "aliases": [
+      "polenta",
+      "corn meal"
+    ]
+  },
+  {
+    "name": "potato",
+    "category": "staple",
+    "kcal": 77,
+    "protein": 2,
+    "carbs": 17,
+    "fat": 0.1,
+    "fodmap": "Low",
+    "countable": true,
+    "aliases": [
+      "potatoes",
+      "russet potato",
+      "yukon gold",
+      "new potatoes"
+    ]
+  },
+  {
+    "name": "sweet potato",
+    "category": "staple",
+    "kcal": 86,
+    "protein": 1.6,
+    "carbs": 20,
+    "fat": 0.1,
+    "countable": true,
+    "aliases": [
+      "sweet potatoes",
+      "yam",
+      "yams"
+    ]
+  },
+  {
+    "name": "buckwheat",
+    "category": "staple",
+    "kcal": 343,
+    "protein": 13,
+    "carbs": 72,
+    "fat": 3.4,
+    "fodmap": "Low"
+  },
+  {
+    "name": "rice noodles",
+    "category": "staple",
+    "kcal": 364,
+    "protein": 6.4,
+    "carbs": 80,
+    "fat": 0.6,
+    "fodmap": "Low"
+  },
+  {
+    "name": "gnocchi",
+    "category": "staple",
+    "kcal": 192,
+    "protein": 4.4,
+    "carbs": 42,
+    "fat": 0.5
+  },
+  {
+    "name": "granola",
+    "category": "staple",
+    "kcal": 471,
+    "protein": 10,
+    "carbs": 64,
+    "fat": 20
+  },
+  {
+    "name": "breakfast cereal",
+    "category": "staple",
+    "kcal": 379,
+    "protein": 7.5,
+    "carbs": 84,
+    "fat": 1.2,
+    "aliases": [
+      "cereal",
+      "corn flakes",
+      "cereal flakes"
+    ]
+  },
+  {
+    "name": "crackers",
+    "category": "staple",
+    "kcal": 480,
+    "protein": 8,
+    "carbs": 62,
+    "fat": 22,
+    "aliases": [
+      "cracker",
+      "water crackers"
+    ]
+  },
+  {
+    "name": "tortilla chips",
+    "category": "staple",
+    "kcal": 497,
+    "protein": 7,
+    "carbs": 63,
+    "fat": 24,
+    "aliases": [
+      "corn chips"
+    ]
+  },
+  {
+    "name": "tomato",
+    "category": "vegetable",
+    "kcal": 18,
+    "protein": 0.9,
+    "carbs": 3.9,
+    "fat": 0.2,
+    "fodmap": "Low",
+    "countable": true,
+    "aliases": [
+      "tomatoes",
+      "roma tomato",
+      "vine tomatoes",
+      "cherry tomatoes",
+      "grape tomatoes"
+    ]
+  },
+  {
+    "name": "spinach",
+    "category": "vegetable",
+    "kcal": 23,
+    "protein": 2.9,
+    "carbs": 3.6,
+    "fat": 0.4,
+    "fodmap": "Low",
+    "aliases": [
+      "baby spinach"
+    ]
+  },
+  {
+    "name": "kale",
+    "category": "vegetable",
+    "kcal": 49,
+    "protein": 4.3,
+    "carbs": 8.8,
+    "fat": 0.9,
+    "fodmap": "Low"
+  },
+  {
+    "name": "lettuce",
+    "category": "vegetable",
+    "kcal": 15,
+    "protein": 1.4,
+    "carbs": 2.9,
+    "fat": 0.2,
+    "fodmap": "Low",
+    "aliases": [
+      "romaine lettuce",
+      "iceberg lettuce",
+      "mixed greens",
+      "spring greens",
+      "arugula",
+      "rocket"
+    ]
+  },
+  {
+    "name": "broccoli",
+    "category": "vegetable",
+    "kcal": 34,
+    "protein": 2.8,
+    "carbs": 6.6,
+    "fat": 0.4,
+    "fodmap": "Medium",
+    "fodmapSafeGrams": 90
+  },
+  {
+    "name": "cauliflower",
+    "category": "vegetable",
+    "kcal": 25,
+    "protein": 1.9,
+    "carbs": 5,
+    "fat": 0.3
+  },
+  {
+    "name": "carrot",
+    "category": "vegetable",
+    "kcal": 41,
+    "protein": 0.9,
+    "carbs": 10,
+    "fat": 0.2,
+    "fodmap": "Low",
+    "aliases": [
+      "carrots",
+      "baby carrots"
+    ]
+  },
+  {
+    "name": "zucchini",
+    "category": "vegetable",
+    "kcal": 17,
+    "protein": 1.2,
+    "carbs": 3.1,
+    "fat": 0.3,
+    "fodmap": "Low",
+    "aliases": [
+      "courgette",
+      "courgettes",
+      "zucchinis"
+    ]
+  },
+  {
+    "name": "eggplant",
+    "category": "vegetable",
+    "kcal": 25,
+    "protein": 1,
+    "carbs": 5.9,
+    "fat": 0.2,
+    "fodmap": "Low",
+    "aliases": [
+      "aubergine",
+      "aubergines"
+    ]
+  },
+  {
+    "name": "bell pepper",
+    "category": "vegetable",
+    "kcal": 31,
+    "protein": 1,
+    "carbs": 6,
+    "fat": 0.3,
+    "fodmap": "Medium",
+    "fodmapSafeGrams": 43,
+    "aliases": [
+      "peppers",
+      "red pepper",
+      "green pepper",
+      "yellow pepper",
+      "capsicum",
+      "bell peppers"
+    ]
+  },
+  {
+    "name": "cucumber",
+    "category": "vegetable",
+    "kcal": 15,
+    "protein": 0.7,
+    "carbs": 3.6,
+    "fat": 0.1,
+    "fodmap": "Low",
+    "aliases": [
+      "cucumbers"
+    ]
+  },
+  {
+    "name": "celery",
+    "category": "vegetable",
+    "kcal": 16,
+    "protein": 0.7,
+    "carbs": 3,
+    "fat": 0.2,
+    "fodmap": "Medium",
+    "fodmapSafeGrams": 75,
+    "aliases": [
+      "celery stalks"
+    ]
+  },
+  {
+    "name": "mushroom",
+    "category": "vegetable",
+    "kcal": 22,
+    "protein": 3.1,
+    "carbs": 3.3,
+    "fat": 0.3,
+    "aliases": [
+      "white mushrooms",
+      "button mushrooms",
+      "cremini mushrooms",
+      "portobello",
+      "chestnut mushrooms"
+    ]
+  },
+  {
+    "name": "green beans",
+    "category": "vegetable",
+    "kcal": 31,
+    "protein": 1.8,
+    "carbs": 7,
+    "fat": 0.2,
+    "fodmap": "Low",
+    "aliases": [
+      "string beans",
+      "haricot verts"
+    ]
+  },
+  {
+    "name": "asparagus",
+    "category": "vegetable",
+    "kcal": 20,
+    "protein": 2.2,
+    "carbs": 3.9,
+    "fat": 0.1,
+    "aliases": [
+      "asparagus spears"
+    ]
+  },
+  {
+    "name": "peas",
+    "category": "vegetable",
+    "kcal": 81,
+    "protein": 5.4,
+    "carbs": 14,
+    "fat": 0.4,
+    "fodmap": "Medium",
+    "fodmapSafeGrams": 60,
+    "aliases": [
+      "green peas",
+      "garden peas",
+      "frozen peas"
+    ]
+  },
+  {
+    "name": "corn",
+    "category": "vegetable",
+    "kcal": 86,
+    "protein": 3.2,
+    "carbs": 19,
+    "fat": 1.2,
+    "aliases": [
+      "sweetcorn",
+      "sweet corn"
+    ]
+  },
+  {
+    "name": "cabbage",
+    "category": "vegetable",
+    "kcal": 25,
+    "protein": 1.3,
+    "carbs": 5.8,
+    "fat": 0.1,
+    "fodmap": "Low",
+    "aliases": [
+      "green cabbage",
+      "red cabbage",
+      "white cabbage"
+    ]
+  },
+  {
+    "name": "brussels sprouts",
+    "category": "vegetable",
+    "kcal": 43,
+    "protein": 3.4,
+    "carbs": 9,
+    "fat": 0.3,
+    "aliases": [
+      "brussel sprouts"
+    ]
+  },
+  {
+    "name": "butternut squash",
+    "category": "vegetable",
+    "kcal": 45,
+    "protein": 1,
+    "carbs": 12,
+    "fat": 0.1,
+    "aliases": [
+      "squash",
+      "winter squash"
+    ]
+  },
+  {
+    "name": "leek",
+    "category": "vegetable",
+    "kcal": 61,
+    "protein": 1.5,
+    "carbs": 14,
+    "fat": 0.3,
+    "aliases": [
+      "leeks"
+    ]
+  },
+  {
+    "name": "scallion",
+    "category": "vegetable",
+    "kcal": 32,
+    "protein": 1.8,
+    "carbs": 7.3,
+    "fat": 0.2,
+    "fodmap": "Low",
+    "aliases": [
+      "green onion",
+      "green onions",
+      "spring onion",
+      "spring onions",
+      "salad onions"
+    ]
+  },
+  {
+    "name": "shallot",
+    "category": "vegetable",
+    "kcal": 72,
+    "protein": 2.5,
+    "carbs": 17,
+    "fat": 0.1,
+    "countable": true,
+    "aliases": [
+      "shallots"
+    ]
+  },
+  {
+    "name": "onion",
+    "category": "vegetable",
+    "kcal": 40,
+    "protein": 1.1,
+    "carbs": 9.3,
+    "fat": 0.1,
+    "countable": true,
+    "aliases": [
+      "onions",
+      "yellow onion",
+      "white onion",
+      "red onion",
+      "brown onion",
+      "vidalia onion"
+    ]
+  },
+  {
+    "name": "garlic",
+    "category": "vegetable",
+    "kcal": 149,
+    "protein": 6.4,
+    "carbs": 33,
+    "fat": 0.5,
+    "aliases": [
+      "garlic clove",
+      "garlic cloves",
+      "garlic powder"
+    ]
+  },
+  {
+    "name": "ginger",
+    "category": "vegetable",
+    "kcal": 80,
+    "protein": 1.8,
+    "carbs": 18,
+    "fat": 0.8,
+    "fodmap": "Low",
+    "aliases": [
+      "fresh ginger",
+      "root ginger"
+    ]
+  },
+  {
+    "name": "beet",
+    "category": "vegetable",
+    "kcal": 43,
+    "protein": 1.6,
+    "carbs": 10,
+    "fat": 0.2,
+    "aliases": [
+      "beets",
+      "beetroot"
+    ]
+  },
+  {
+    "name": "radish",
+    "category": "vegetable",
+    "kcal": 16,
+    "protein": 0.7,
+    "carbs": 3.4,
+    "fat": 0.1,
+    "fodmap": "Low",
+    "aliases": [
+      "radishes"
+    ]
+  },
+  {
+    "name": "turnip",
+    "category": "vegetable",
+    "kcal": 28,
+    "protein": 0.9,
+    "carbs": 6.4,
+    "fat": 0.1,
+    "aliases": [
+      "turnips"
+    ]
+  },
+  {
+    "name": "parsnip",
+    "category": "vegetable",
+    "kcal": 75,
+    "protein": 1.2,
+    "carbs": 18,
+    "fat": 0.3,
+    "aliases": [
+      "parsnips"
+    ]
+  },
+  {
+    "name": "swiss chard",
+    "category": "vegetable",
+    "kcal": 19,
+    "protein": 1.8,
+    "carbs": 3.7,
+    "fat": 0.2,
+    "fodmap": "Low",
+    "aliases": [
+      "chard",
+      "rainbow chard"
+    ]
+  },
+  {
+    "name": "bok choy",
+    "category": "vegetable",
+    "kcal": 13,
+    "protein": 1.5,
+    "carbs": 2.2,
+    "fat": 0.2,
+    "fodmap": "Low",
+    "aliases": [
+      "pak choi"
+    ]
+  },
+  {
+    "name": "bean sprouts",
+    "category": "vegetable",
+    "kcal": 30,
+    "protein": 3,
+    "carbs": 5.4,
+    "fat": 0.2,
+    "fodmap": "Low",
+    "aliases": [
+      "mung bean sprouts"
+    ]
+  },
+  {
+    "name": "artichoke",
+    "category": "vegetable",
+    "kcal": 47,
+    "protein": 3.3,
+    "carbs": 11,
+    "fat": 0.2,
+    "aliases": [
+      "artichoke hearts",
+      "artichokes"
+    ]
+  },
+  {
+    "name": "olives",
+    "category": "vegetable",
+    "kcal": 115,
+    "protein": 0.8,
+    "carbs": 6.3,
+    "fat": 11,
+    "fodmap": "Low",
+    "aliases": [
+      "olive",
+      "kalamata olives",
+      "black olives",
+      "green olives"
+    ]
+  },
+  {
+    "name": "kimchi",
+    "category": "vegetable",
+    "kcal": 15,
+    "protein": 1.1,
+    "carbs": 2.4,
+    "fat": 0.5
+  },
+  {
+    "name": "sauerkraut",
+    "category": "vegetable",
+    "kcal": 19,
+    "protein": 0.9,
+    "carbs": 4.3,
+    "fat": 0.1
+  },
+  {
+    "name": "pumpkin",
+    "category": "vegetable",
+    "kcal": 26,
+    "protein": 1,
+    "carbs": 6.5,
+    "fat": 0.1,
+    "aliases": [
+      "pumpkin puree",
+      "canned pumpkin"
+    ]
+  },
+  {
+    "name": "apple",
+    "category": "fruit",
+    "kcal": 52,
+    "protein": 0.3,
+    "carbs": 14,
+    "fat": 0.2,
+    "countable": true,
+    "aliases": [
+      "apples",
+      "granny smith apple"
+    ]
+  },
+  {
+    "name": "banana",
+    "category": "fruit",
+    "kcal": 89,
+    "protein": 1.1,
+    "carbs": 23,
+    "fat": 0.3,
+    "countable": true,
+    "aliases": [
+      "bananas"
+    ]
+  },
+  {
+    "name": "orange",
+    "category": "fruit",
+    "kcal": 47,
+    "protein": 0.9,
+    "carbs": 12,
+    "fat": 0.1,
+    "countable": true,
+    "aliases": [
+      "oranges",
+      "mandarin",
+      "clementine",
+      "clementines"
+    ]
+  },
+  {
+    "name": "lemon",
+    "category": "fruit",
+    "kcal": 29,
+    "protein": 1.1,
+    "carbs": 9.3,
+    "fat": 0.3,
+    "fodmap": "Low",
+    "countable": true,
+    "aliases": [
+      "lemons",
+      "lemon juice"
+    ]
+  },
+  {
+    "name": "lime",
+    "category": "fruit",
+    "kcal": 30,
+    "protein": 0.7,
+    "carbs": 11,
+    "fat": 0.2,
+    "fodmap": "Low",
+    "countable": true,
+    "aliases": [
+      "limes",
+      "lime juice"
+    ]
+  },
+  {
+    "name": "strawberries",
+    "category": "fruit",
+    "kcal": 32,
+    "protein": 0.7,
+    "carbs": 7.7,
+    "fat": 0.3,
+    "fodmap": "Low",
+    "aliases": [
+      "strawberry"
+    ]
+  },
+  {
+    "name": "blueberries",
+    "category": "fruit",
+    "kcal": 57,
+    "protein": 0.7,
+    "carbs": 14,
+    "fat": 0.3,
+    "aliases": [
+      "blueberry"
+    ]
+  },
+  {
+    "name": "raspberries",
+    "category": "fruit",
+    "kcal": 52,
+    "protein": 1.2,
+    "carbs": 12,
+    "fat": 0.7,
+    "fodmap": "Low",
+    "aliases": [
+      "raspberry"
+    ]
+  },
+  {
+    "name": "grapes",
+    "category": "fruit",
+    "kcal": 69,
+    "protein": 0.7,
+    "carbs": 18,
+    "fat": 0.2,
+    "aliases": [
+      "grape",
+      "red grapes"
+    ]
+  },
+  {
+    "name": "avocado",
+    "category": "fruit",
+    "kcal": 160,
+    "protein": 2,
+    "carbs": 8.5,
+    "fat": 15,
+    "fodmap": "Low",
+    "countable": true,
+    "aliases": [
+      "avocados"
+    ]
+  },
+  {
+    "name": "pear",
+    "category": "fruit",
+    "kcal": 57,
+    "protein": 0.4,
+    "carbs": 15,
+    "fat": 0.1,
+    "countable": true,
+    "aliases": [
+      "pears"
+    ]
+  },
+  {
+    "name": "peach",
+    "category": "fruit",
+    "kcal": 39,
+    "protein": 0.9,
+    "carbs": 9.5,
+    "fat": 0.3,
+    "countable": true,
+    "aliases": [
+      "peaches",
+      "nectarine",
+      "nectarines"
+    ]
+  },
+  {
+    "name": "mango",
+    "category": "fruit",
+    "kcal": 60,
+    "protein": 0.8,
+    "carbs": 15,
+    "fat": 0.4,
+    "aliases": [
+      "mangoes"
+    ]
+  },
+  {
+    "name": "pineapple",
+    "category": "fruit",
+    "kcal": 50,
+    "protein": 0.5,
+    "carbs": 13,
+    "fat": 0.1,
+    "aliases": [
+      "pineapples"
+    ]
+  },
+  {
+    "name": "watermelon",
+    "category": "fruit",
+    "kcal": 30,
+    "protein": 0.6,
+    "carbs": 7.6,
+    "fat": 0.2
+  },
+  {
+    "name": "kiwi",
+    "category": "fruit",
+    "kcal": 61,
+    "protein": 1.1,
+    "carbs": 15,
+    "fat": 0.5,
+    "fodmap": "Low",
+    "countable": true,
+    "aliases": [
+      "kiwis",
+      "kiwifruit"
+    ]
+  },
+  {
+    "name": "cranberries",
+    "category": "fruit",
+    "kcal": 46,
+    "protein": 0.4,
+    "carbs": 12,
+    "fat": 0.1,
+    "aliases": [
+      "dried cranberries"
+    ]
+  },
+  {
+    "name": "raisins",
+    "category": "fruit",
+    "kcal": 299,
+    "protein": 3.1,
+    "carbs": 79,
+    "fat": 0.5,
+    "aliases": [
+      "sultanas"
+    ]
+  },
+  {
+    "name": "dates",
+    "category": "fruit",
+    "kcal": 282,
+    "protein": 2.5,
+    "carbs": 75,
+    "fat": 0.4,
+    "aliases": [
+      "date",
+      "medjool dates"
+    ]
+  },
+  {
+    "name": "coconut",
+    "category": "fruit",
+    "kcal": 354,
+    "protein": 3.3,
+    "carbs": 15,
+    "fat": 33,
+    "fodmap": "Low",
+    "aliases": [
+      "shredded coconut",
+      "desiccated coconut",
+      "coconut flakes"
+    ]
+  },
+  {
+    "name": "eggs",
+    "category": "dairy",
+    "kcal": 143,
+    "protein": 13,
+    "carbs": 0.7,
+    "fat": 9.5,
+    "countable": true,
+    "aliases": [
+      "egg",
+      "large egg",
+      "free range eggs",
+      "boiled egg",
+      "fried egg"
+    ]
+  },
+  {
+    "name": "milk",
+    "category": "dairy",
+    "kcal": 61,
+    "protein": 3.2,
+    "carbs": 4.8,
+    "fat": 3.3,
+    "aliases": [
+      "whole milk",
+      "cow milk",
+      "2% milk",
+      "skim milk",
+      "semi skimmed milk"
+    ]
+  },
+  {
+    "name": "butter",
+    "category": "dairy",
+    "kcal": 717,
+    "protein": 0.9,
+    "carbs": 0.1,
+    "fat": 81,
+    "aliases": [
+      "unsalted butter",
+      "salted butter"
+    ]
+  },
+  {
+    "name": "cheddar cheese",
+    "category": "dairy",
+    "kcal": 403,
+    "protein": 25,
+    "carbs": 1.3,
+    "fat": 33,
+    "fodmap": "Low",
+    "aliases": [
+      "cheddar",
+      "sharp cheddar",
+      "mild cheddar"
+    ]
+  },
+  {
+    "name": "mozzarella",
+    "category": "dairy",
+    "kcal": 280,
+    "protein": 28,
+    "carbs": 3.1,
+    "fat": 17,
+    "fodmap": "Low",
+    "aliases": [
+      "fresh mozzarella",
+      "mozzarella ball"
+    ]
+  },
+  {
+    "name": "parmesan",
+    "category": "dairy",
+    "kcal": 420,
+    "protein": 38,
+    "carbs": 3.2,
+    "fat": 28,
+    "fodmap": "Low",
+    "aliases": [
+      "parmigiano reggiano",
+      "grated parmesan",
+      "pecorino romano"
+    ]
+  },
+  {
+    "name": "feta",
+    "category": "dairy",
+    "kcal": 264,
+    "protein": 14,
+    "carbs": 4.1,
+    "fat": 21,
+    "fodmap": "Low",
+    "aliases": [
+      "feta cheese"
+    ]
+  },
+  {
+    "name": "goat cheese",
+    "category": "dairy",
+    "kcal": 364,
+    "protein": 22,
+    "carbs": 0.1,
+    "fat": 30,
+    "fodmap": "Low",
+    "aliases": [
+      "goats cheese",
+      "chevre"
+    ]
+  },
+  {
+    "name": "cream cheese",
+    "category": "dairy",
+    "kcal": 342,
+    "protein": 6,
+    "carbs": 4.1,
+    "fat": 34,
+    "aliases": [
+      "philadelphia cream cheese"
+    ]
+  },
+  {
+    "name": "heavy cream",
+    "category": "dairy",
+    "kcal": 340,
+    "protein": 2.1,
+    "carbs": 2.8,
+    "fat": 36,
+    "aliases": [
+      "double cream",
+      "whipping cream",
+      "cream"
+    ]
+  },
+  {
+    "name": "sour cream",
+    "category": "dairy",
+    "kcal": 198,
+    "protein": 2.4,
+    "carbs": 4.6,
+    "fat": 19
+  },
+  {
+    "name": "greek yogurt",
+    "category": "dairy",
+    "kcal": 59,
+    "protein": 10,
+    "carbs": 3.6,
+    "fat": 0.4,
+    "aliases": [
+      "greek yoghurt",
+      "plain yogurt",
+      "natural yogurt",
+      "yogurt",
+      "yoghurt"
+    ]
+  },
+  {
+    "name": "cottage cheese",
+    "category": "dairy",
+    "kcal": 98,
+    "protein": 11,
+    "carbs": 3.4,
+    "fat": 4.3
+  },
+  {
+    "name": "ricotta",
+    "category": "dairy",
+    "kcal": 174,
+    "protein": 11,
+    "carbs": 3,
+    "fat": 13,
+    "aliases": [
+      "ricotta cheese"
+    ]
+  },
+  {
+    "name": "halloumi",
+    "category": "dairy",
+    "kcal": 321,
+    "protein": 22,
+    "carbs": 2.1,
+    "fat": 25,
+    "aliases": [
+      "halloumi cheese"
+    ]
+  },
+  {
+    "name": "brie",
+    "category": "dairy",
+    "kcal": 334,
+    "protein": 21,
+    "carbs": 0.5,
+    "fat": 28
+  },
+  {
+    "name": "lactose-free milk",
+    "category": "dairy",
+    "kcal": 60,
+    "protein": 3.3,
+    "carbs": 4.9,
+    "fat": 3.2,
+    "fodmap": "Low"
+  },
+  {
+    "name": "olive oil",
+    "category": "fat",
+    "kcal": 884,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 100,
+    "fodmap": "Low",
+    "aliases": [
+      "extra virgin olive oil",
+      "evoo"
+    ]
+  },
+  {
+    "name": "vegetable oil",
+    "category": "fat",
+    "kcal": 884,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 100,
+    "aliases": [
+      "sunflower oil",
+      "canola oil",
+      "rapeseed oil",
+      "cooking oil"
+    ]
+  },
+  {
+    "name": "coconut oil",
+    "category": "fat",
+    "kcal": 892,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 99,
+    "fodmap": "Low"
+  },
+  {
+    "name": "sesame oil",
+    "category": "fat",
+    "kcal": 884,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 100,
+    "fodmap": "Low"
+  },
+  {
+    "name": "avocado oil",
+    "category": "fat",
+    "kcal": 884,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 100
+  },
+  {
+    "name": "mayonnaise",
+    "category": "fat",
+    "kcal": 680,
+    "protein": 1,
+    "carbs": 0.6,
+    "fat": 75,
+    "aliases": [
+      "mayo"
+    ]
+  },
+  {
+    "name": "peanut butter",
+    "category": "fat",
+    "kcal": 588,
+    "protein": 25,
+    "carbs": 20,
+    "fat": 50,
+    "aliases": [
+      "smooth peanut butter",
+      "crunchy peanut butter"
+    ]
+  },
+  {
+    "name": "almond butter",
+    "category": "fat",
+    "kcal": 614,
+    "protein": 21,
+    "carbs": 19,
+    "fat": 56
+  },
+  {
+    "name": "tahini",
+    "category": "fat",
+    "kcal": 595,
+    "protein": 17,
+    "carbs": 21,
+    "fat": 54
+  },
+  {
+    "name": "cashews",
+    "category": "fat",
+    "kcal": 553,
+    "protein": 18,
+    "carbs": 30,
+    "fat": 44,
+    "fodmap": "Medium",
+    "fodmapSafeGrams": 25,
+    "aliases": [
+      "cashew nuts"
+    ]
+  },
+  {
+    "name": "almonds",
+    "category": "fat",
+    "kcal": 579,
+    "protein": 21,
+    "carbs": 22,
+    "fat": 50,
+    "fodmap": "Low",
+    "aliases": [
+      "almond"
+    ]
+  },
+  {
+    "name": "walnuts",
+    "category": "fat",
+    "kcal": 654,
+    "protein": 15,
+    "carbs": 14,
+    "fat": 65,
+    "fodmap": "Low",
+    "aliases": [
+      "walnut"
+    ]
+  },
+  {
+    "name": "pecans",
+    "category": "fat",
+    "kcal": 691,
+    "protein": 9.2,
+    "carbs": 14,
+    "fat": 72,
+    "fodmap": "Low"
+  },
+  {
+    "name": "pistachios",
+    "category": "fat",
+    "kcal": 560,
+    "protein": 20,
+    "carbs": 28,
+    "fat": 45,
+    "aliases": [
+      "pistachio"
+    ]
+  },
+  {
+    "name": "chia seeds",
+    "category": "fat",
+    "kcal": 486,
+    "protein": 17,
+    "carbs": 42,
+    "fat": 31,
+    "fodmap": "Low"
+  },
+  {
+    "name": "flax seeds",
+    "category": "fat",
+    "kcal": 534,
+    "protein": 18,
+    "carbs": 29,
+    "fat": 42,
+    "fodmap": "Low",
+    "aliases": [
+      "flaxseed",
+      "linseed"
+    ]
+  },
+  {
+    "name": "pumpkin seeds",
+    "category": "fat",
+    "kcal": 559,
+    "protein": 30,
+    "carbs": 11,
+    "fat": 49,
+    "fodmap": "Low",
+    "aliases": [
+      "pepitas"
+    ]
+  },
+  {
+    "name": "sunflower seeds",
+    "category": "fat",
+    "kcal": 584,
+    "protein": 21,
+    "carbs": 20,
+    "fat": 51,
+    "fodmap": "Low"
+  },
+  {
+    "name": "peanuts",
+    "category": "fat",
+    "kcal": 567,
+    "protein": 26,
+    "carbs": 16,
+    "fat": 49,
+    "aliases": [
+      "monkey nuts"
+    ]
+  },
+  {
+    "name": "margarine",
+    "category": "fat",
+    "kcal": 717,
+    "protein": 0.2,
+    "carbs": 0.7,
+    "fat": 80
+  },
+  {
+    "name": "shortening",
+    "category": "fat",
+    "kcal": 884,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 100
+  },
+  {
+    "name": "salt",
+    "category": "spice",
+    "kcal": 0,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 0,
+    "fodmap": "Low",
+    "aliases": [
+      "sea salt",
+      "kosher salt",
+      "table salt",
+      "pinch of salt"
+    ]
+  },
+  {
+    "name": "black pepper",
+    "category": "spice",
+    "kcal": 251,
+    "protein": 10,
+    "carbs": 64,
+    "fat": 3.3,
+    "fodmap": "Low",
+    "aliases": [
+      "pepper",
+      "ground black pepper",
+      "white pepper"
+    ]
+  },
+  {
+    "name": "paprika",
+    "category": "spice",
+    "kcal": 282,
+    "protein": 14,
+    "carbs": 54,
+    "fat": 13,
+    "fodmap": "Low",
+    "aliases": [
+      "smoked paprika",
+      "sweet paprika",
+      "hot paprika"
+    ]
+  },
+  {
+    "name": "chili flakes",
+    "category": "spice",
+    "kcal": 282,
+    "protein": 13,
+    "carbs": 50,
+    "fat": 14,
+    "fodmap": "Low",
+    "aliases": [
+      "red pepper flakes",
+      "red chili flakes",
+      "chilli flakes"
+    ]
+  },
+  {
+    "name": "cumin",
+    "category": "spice",
+    "kcal": 375,
+    "protein": 18,
+    "carbs": 44,
+    "fat": 22,
+    "fodmap": "Low",
+    "aliases": [
+      "ground cumin",
+      "cumin seeds"
+    ]
+  },
+  {
+    "name": "coriander",
+    "category": "spice",
+    "kcal": 298,
+    "protein": 12,
+    "carbs": 55,
+    "fat": 18,
+    "fodmap": "Low",
+    "aliases": [
+      "ground coriander",
+      "coriander seeds"
+    ]
+  },
+  {
+    "name": "turmeric",
+    "category": "spice",
+    "kcal": 312,
+    "protein": 10,
+    "carbs": 67,
+    "fat": 3.2,
+    "fodmap": "Low",
+    "aliases": [
+      "ground turmeric"
+    ]
+  },
+  {
+    "name": "curry powder",
+    "category": "spice",
+    "kcal": 325,
+    "protein": 14,
+    "carbs": 56,
+    "fat": 14,
+    "fodmap": "Low"
+  },
+  {
+    "name": "chili powder",
+    "category": "spice",
+    "kcal": 282,
+    "protein": 13,
+    "carbs": 50,
+    "fat": 14,
+    "aliases": [
+      "chilli powder"
+    ]
+  },
+  {
+    "name": "cinnamon",
+    "category": "spice",
+    "kcal": 247,
+    "protein": 4,
+    "carbs": 81,
+    "fat": 1.2,
+    "fodmap": "Low",
+    "aliases": [
+      "ground cinnamon",
+      "cinnamon stick"
+    ]
+  },
+  {
+    "name": "nutmeg",
+    "category": "spice",
+    "kcal": 525,
+    "protein": 6,
+    "carbs": 49,
+    "fat": 36,
+    "fodmap": "Low",
+    "aliases": [
+      "ground nutmeg"
+    ]
+  },
+  {
+    "name": "oregano",
+    "category": "spice",
+    "kcal": 265,
+    "protein": 9.9,
+    "carbs": 69,
+    "fat": 4.3,
+    "fodmap": "Low",
+    "aliases": [
+      "dried oregano"
+    ]
+  },
+  {
+    "name": "thyme",
+    "category": "spice",
+    "kcal": 101,
+    "protein": 5.6,
+    "carbs": 24,
+    "fat": 1.7,
+    "fodmap": "Low",
+    "aliases": [
+      "dried thyme",
+      "fresh thyme"
+    ]
+  },
+  {
+    "name": "rosemary",
+    "category": "spice",
+    "kcal": 131,
+    "protein": 3.3,
+    "carbs": 21,
+    "fat": 5.9,
+    "fodmap": "Low",
+    "aliases": [
+      "dried rosemary",
+      "fresh rosemary"
+    ]
+  },
+  {
+    "name": "basil",
+    "category": "spice",
+    "kcal": 233,
+    "protein": 23,
+    "carbs": 48,
+    "fat": 4.5,
+    "fodmap": "Low",
+    "aliases": [
+      "dried basil",
+      "fresh basil"
+    ]
+  },
+  {
+    "name": "parsley",
+    "category": "spice",
+    "kcal": 36,
+    "protein": 3,
+    "carbs": 6.3,
+    "fat": 0.8,
+    "fodmap": "Low",
+    "aliases": [
+      "fresh parsley",
+      "flat leaf parsley",
+      "cilantro",
+      "coriander leaves",
+      "fresh coriander"
+    ]
+  },
+  {
+    "name": "bay leaf",
+    "category": "spice",
+    "kcal": 313,
+    "protein": 7.6,
+    "carbs": 75,
+    "fat": 8.4,
+    "countable": true,
+    "aliases": [
+      "bay leaves"
+    ]
+  },
+  {
+    "name": "italian seasoning",
+    "category": "spice",
+    "kcal": 251,
+    "protein": 10,
+    "carbs": 60,
+    "fat": 5,
+    "aliases": [
+      "mixed herbs",
+      "herbes de provence"
+    ]
+  },
+  {
+    "name": "chili pepper",
+    "category": "spice",
+    "kcal": 40,
+    "protein": 1.9,
+    "carbs": 8.8,
+    "fat": 0.4,
+    "countable": true,
+    "aliases": [
+      "red chili",
+      "bird eye chili",
+      "jalapeno",
+      "jalapeño",
+      "serrano pepper"
+    ]
+  },
+  {
+    "name": "cardamom",
+    "category": "spice",
+    "kcal": 311,
+    "protein": 11,
+    "carbs": 68,
+    "fat": 6.7
+  },
+  {
+    "name": "cloves",
+    "category": "spice",
+    "kcal": 274,
+    "protein": 6,
+    "carbs": 65,
+    "fat": 13
+  },
+  {
+    "name": "saffron",
+    "category": "spice",
+    "kcal": 310,
+    "protein": 11,
+    "carbs": 65,
+    "fat": 6
+  },
+  {
+    "name": "mustard seeds",
+    "category": "spice",
+    "kcal": 508,
+    "protein": 26,
+    "carbs": 28,
+    "fat": 36
+  },
+  {
+    "name": "soy sauce",
+    "category": "seasoning",
+    "kcal": 53,
+    "protein": 8.1,
+    "carbs": 4.9,
+    "fat": 0.6,
+    "aliases": [
+      "light soy sauce",
+      "dark soy sauce",
+      "shoyu"
+    ]
+  },
+  {
+    "name": "tamari",
+    "category": "seasoning",
+    "kcal": 58,
+    "protein": 10.5,
+    "carbs": 5.6,
+    "fat": 0.5,
+    "fodmap": "Low"
+  },
+  {
+    "name": "fish sauce",
+    "category": "seasoning",
+    "kcal": 35,
+    "protein": 5.1,
+    "carbs": 0.4,
+    "fat": 0
+  },
+  {
+    "name": "hot sauce",
+    "category": "seasoning",
+    "kcal": 11,
+    "protein": 0.5,
+    "carbs": 1.8,
+    "fat": 0.4,
+    "fodmap": "Low",
+    "aliases": [
+      "sriracha",
+      "tabasco",
+      "franks redhot"
+    ]
+  },
+  {
+    "name": "worcestershire sauce",
+    "category": "seasoning",
+    "kcal": 78,
+    "protein": 0.5,
+    "carbs": 19,
+    "fat": 0
+  },
+  {
+    "name": "vinegar",
+    "category": "seasoning",
+    "kcal": 21,
+    "protein": 0,
+    "carbs": 0.9,
+    "fat": 0,
+    "fodmap": "Low",
+    "aliases": [
+      "white vinegar",
+      "red wine vinegar",
+      "apple cider vinegar",
+      "rice vinegar",
+      "balsamic vinegar"
+    ]
+  },
+  {
+    "name": "mustard",
+    "category": "seasoning",
+    "kcal": 66,
+    "protein": 4.4,
+    "carbs": 5.8,
+    "fat": 3.3,
+    "fodmap": "Low",
+    "aliases": [
+      "dijon mustard",
+      "whole grain mustard",
+      "english mustard"
+    ]
+  },
+  {
+    "name": "ketchup",
+    "category": "seasoning",
+    "kcal": 101,
+    "protein": 1.3,
+    "carbs": 25,
+    "fat": 0.1,
+    "aliases": [
+      "tomato ketchup"
+    ]
+  },
+  {
+    "name": "pesto",
+    "category": "seasoning",
+    "kcal": 450,
+    "protein": 5,
+    "carbs": 6,
+    "fat": 46,
+    "aliases": [
+      "basil pesto"
+    ]
+  },
+  {
+    "name": "harissa",
+    "category": "seasoning",
+    "kcal": 200,
+    "protein": 4,
+    "carbs": 10,
+    "fat": 15
+  },
+  {
+    "name": "gochujang",
+    "category": "seasoning",
+    "kcal": 180,
+    "protein": 5,
+    "carbs": 32,
+    "fat": 2
+  },
+  {
+    "name": "miso paste",
+    "category": "seasoning",
+    "kcal": 199,
+    "protein": 12,
+    "carbs": 26,
+    "fat": 6,
+    "aliases": [
+      "miso"
+    ]
+  },
+  {
+    "name": "hoisin sauce",
+    "category": "seasoning",
+    "kcal": 260,
+    "protein": 2,
+    "carbs": 60,
+    "fat": 1
+  },
+  {
+    "name": "oyster sauce",
+    "category": "seasoning",
+    "kcal": 51,
+    "protein": 1.7,
+    "carbs": 10,
+    "fat": 0.3
+  },
+  {
+    "name": "stock cube",
+    "category": "seasoning",
+    "kcal": 250,
+    "protein": 10,
+    "carbs": 20,
+    "fat": 15,
+    "countable": true,
+    "aliases": [
+      "bouillon cube",
+      "stock pot",
+      "bouillon"
+    ],
+    "scalingClass": "Linear"
+  },
+  {
+    "name": "chicken stock",
+    "category": "seasoning",
+    "kcal": 5,
+    "protein": 0.4,
+    "carbs": 0.4,
+    "fat": 0.2,
+    "fodmap": "Low",
+    "aliases": [
+      "chicken broth",
+      "stock",
+      "bone broth"
+    ],
+    "scalingClass": "Linear"
+  },
+  {
+    "name": "vegetable stock",
+    "category": "seasoning",
+    "kcal": 4,
+    "protein": 0.3,
+    "carbs": 0.5,
+    "fat": 0.1,
+    "aliases": [
+      "vegetable broth"
+    ],
+    "scalingClass": "Linear"
+  },
+  {
+    "name": "beef stock",
+    "category": "seasoning",
+    "kcal": 6,
+    "protein": 0.5,
+    "carbs": 0.5,
+    "fat": 0.2,
+    "aliases": [
+      "beef broth"
+    ],
+    "scalingClass": "Linear"
+  },
+  {
+    "name": "salsa",
+    "category": "seasoning",
+    "kcal": 36,
+    "protein": 1.5,
+    "carbs": 7,
+    "fat": 0.2
+  },
+  {
+    "name": "guacamole",
+    "category": "seasoning",
+    "kcal": 150,
+    "protein": 2,
+    "carbs": 8,
+    "fat": 13
+  },
+  {
+    "name": "hummus",
+    "category": "seasoning",
+    "kcal": 166,
+    "protein": 8,
+    "carbs": 14,
+    "fat": 10
+  },
+  {
+    "name": "maple syrup",
+    "category": "sweetener",
+    "kcal": 260,
+    "protein": 0,
+    "carbs": 67,
+    "fat": 0.1,
+    "aliases": [
+      "pure maple syrup"
+    ]
+  },
+  {
+    "name": "honey",
+    "category": "sweetener",
+    "kcal": 304,
+    "protein": 0.3,
+    "carbs": 82,
+    "fat": 0
+  },
+  {
+    "name": "sugar",
+    "category": "sweetener",
+    "kcal": 387,
+    "protein": 0,
+    "carbs": 100,
+    "fat": 0,
+    "aliases": [
+      "white sugar",
+      "granulated sugar",
+      "caster sugar",
+      "brown sugar",
+      "icing sugar",
+      "powdered sugar"
+    ]
+  },
+  {
+    "name": "agave syrup",
+    "category": "sweetener",
+    "kcal": 310,
+    "protein": 0,
+    "carbs": 76,
+    "fat": 0,
+    "aliases": [
+      "agave nectar"
+    ]
+  },
+  {
+    "name": "stevia",
+    "category": "sweetener",
+    "kcal": 0,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 0
+  },
+  {
+    "name": "jam",
+    "category": "sweetener",
+    "kcal": 278,
+    "protein": 0.4,
+    "carbs": 69,
+    "fat": 0.1,
+    "aliases": [
+      "jelly",
+      "preserves",
+      "marmalade"
+    ]
+  },
+  {
+    "name": "chocolate chips",
+    "category": "sweetener",
+    "kcal": 482,
+    "protein": 5,
+    "carbs": 68,
+    "fat": 22,
+    "aliases": [
+      "dark chocolate chips"
+    ]
+  },
+  {
+    "name": "dark chocolate",
+    "category": "sweetener",
+    "kcal": 546,
+    "protein": 4.9,
+    "carbs": 61,
+    "fat": 31,
+    "aliases": [
+      "chocolate",
+      "milk chocolate"
+    ]
+  },
+  {
+    "name": "cocoa powder",
+    "category": "sweetener",
+    "kcal": 228,
+    "protein": 20,
+    "carbs": 58,
+    "fat": 14,
+    "aliases": [
+      "unsweetened cocoa powder",
+      "cacao powder"
+    ]
+  },
+  {
+    "name": "baking powder",
+    "category": "additive",
+    "kcal": 53,
+    "protein": 0,
+    "carbs": 28,
+    "fat": 0
+  },
+  {
+    "name": "baking soda",
+    "category": "additive",
+    "kcal": 0,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 0,
+    "aliases": [
+      "bicarbonate of soda",
+      "baking soda "
+    ]
+  },
+  {
+    "name": "yeast",
+    "category": "additive",
+    "kcal": 325,
+    "protein": 40,
+    "carbs": 41,
+    "fat": 8,
+    "aliases": [
+      "active dry yeast",
+      "instant yeast",
+      "dried yeast"
+    ]
+  },
+  {
+    "name": "gelatin",
+    "category": "additive",
+    "kcal": 335,
+    "protein": 85,
+    "carbs": 0,
+    "fat": 0,
+    "aliases": [
+      "gelatine"
+    ]
+  },
+  {
+    "name": "cornstarch",
+    "category": "additive",
+    "kcal": 381,
+    "protein": 0.3,
+    "carbs": 91,
+    "fat": 0.1,
+    "aliases": [
+      "corn starch",
+      "corn flour"
+    ]
+  },
+  {
+    "name": "vanilla extract",
+    "category": "additive",
+    "kcal": 288,
+    "protein": 0.1,
+    "carbs": 13,
+    "fat": 0.1
+  },
+  {
+    "name": "seitan",
+    "category": "additive",
+    "kcal": 370,
+    "protein": 75,
+    "carbs": 14,
+    "fat": 1.9
+  },
+  {
+    "name": "tofu",
+    "category": "vegetable",
+    "kcal": 76,
+    "protein": 8,
+    "carbs": 1.9,
+    "fat": 4.8,
+    "aliases": [
+      "firm tofu",
+      "silken tofu",
+      "extra firm tofu"
+    ]
+  },
+  {
+    "name": "tempeh",
+    "category": "vegetable",
+    "kcal": 192,
+    "protein": 20,
+    "carbs": 7.6,
+    "fat": 11
+  },
+  {
+    "name": "chickpeas",
+    "category": "staple",
+    "kcal": 164,
+    "protein": 8.9,
+    "carbs": 27,
+    "fat": 2.6,
+    "aliases": [
+      "garbanzo beans",
+      "garbanzo",
+      "canned chickpeas"
+    ]
+  },
+  {
+    "name": "lentils",
+    "category": "staple",
+    "kcal": 116,
+    "protein": 9,
+    "carbs": 20,
+    "fat": 0.4,
+    "aliases": [
+      "red lentils",
+      "green lentils",
+      "puy lentils"
+    ]
+  },
+  {
+    "name": "black beans",
+    "category": "staple",
+    "kcal": 132,
+    "protein": 8.9,
+    "carbs": 24,
+    "fat": 0.5,
+    "aliases": [
+      "black bean"
+    ]
+  },
+  {
+    "name": "kidney beans",
+    "category": "staple",
+    "kcal": 127,
+    "protein": 8.7,
+    "carbs": 23,
+    "fat": 0.5,
+    "aliases": [
+      "red kidney beans"
+    ]
+  },
+  {
+    "name": "white beans",
+    "category": "staple",
+    "kcal": 139,
+    "protein": 9.7,
+    "carbs": 25,
+    "fat": 0.4,
+    "aliases": [
+      "cannellini beans",
+      "navy beans",
+      "butter beans"
+    ]
+  },
+  {
+    "name": "edamame",
+    "category": "vegetable",
+    "kcal": 121,
+    "protein": 12,
+    "carbs": 9,
+    "fat": 5
+  },
+  {
+    "name": "split peas",
+    "category": "staple",
+    "kcal": 118,
+    "protein": 8.3,
+    "carbs": 21,
+    "fat": 0.4
+  },
+  {
+    "name": "coconut milk",
+    "category": "fat",
+    "kcal": 230,
+    "protein": 2.3,
+    "carbs": 5.5,
+    "fat": 24,
+    "aliases": [
+      "canned coconut milk",
+      "full fat coconut milk"
+    ]
+  },
+  {
+    "name": "tomato paste",
+    "category": "vegetable",
+    "kcal": 82,
+    "protein": 4.3,
+    "carbs": 19,
+    "fat": 0.5
+  },
+  {
+    "name": "tomato sauce",
+    "category": "vegetable",
+    "kcal": 29,
+    "protein": 1.3,
+    "carbs": 6.6,
+    "fat": 0.2,
+    "aliases": [
+      "passata",
+      "tomato passata",
+      "crushed tomatoes",
+      "canned tomatoes"
+    ]
+  },
+  {
+    "name": "marinara sauce",
+    "category": "vegetable",
+    "kcal": 65,
+    "protein": 1.4,
+    "carbs": 10,
+    "fat": 2
+  },
+  {
+    "name": "coconut cream",
+    "category": "fat",
+    "kcal": 330,
+    "protein": 3.6,
+    "carbs": 6.7,
+    "fat": 34
+  },
+  {
+    "name": "plant milk",
+    "category": "additive",
+    "kcal": 35,
+    "protein": 1.2,
+    "carbs": 2.5,
+    "fat": 2.2,
+    "aliases": [
+      "almond milk",
+      "soy milk",
+      "oat milk",
+      "coconut milk beverage"
+    ]
+  },
+  {
+    "name": "vegan butter",
+    "category": "additive",
+    "kcal": 720,
+    "protein": 0.5,
+    "carbs": 0.5,
+    "fat": 81,
+    "aliases": [
+      "plant butter"
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\SoloEats.Domain\SoloEats.Domain.csproj" />
+    <ProjectReference Include="..\SoloEats.DietEngine\SoloEats.DietEngine.csproj" />
+    <ProjectReference Include="..\SoloEats.Infrastructure\SoloEats.Infrastructure.csproj" />
+    <ProjectReference Include="..\SoloEats.Importer\SoloEats.Importer.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

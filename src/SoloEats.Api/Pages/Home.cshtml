@@ -1,0 +1,70 @@
+@page "/"
+@{
+    ViewData["Title"] = "SoloEats — dietary planning for people who cook for one";
+    ViewData["Description"] = "Import any recipe, get it validated against your diet (Keto, Mediterranean, Vegan & more), scaled to exactly one serving — with meal plans that use up your fridge before you buy more.";
+}
+@section Head {
+  <meta name="description" content="@ViewData["Description"]">
+}
+
+<section class="hero">
+  <h1>Cooking for one shouldn't mean cooking the same thing four nights straight.</h1>
+  <p class="lede">
+    Online recipes serve 2–4. Supermarket packs feed a family. SoloEats imports <em>any</em> recipe from the web,
+    checks it against your diet, scales it to <strong>exactly one serving</strong> (seasonings included), and plans
+    your week so ingredients are used up — not thrown away.
+  </p>
+  <p>
+    <a class="cta" href="/settings.html">Start free</a>
+    <a class="cta secondary" href="/recipes/keto">Browse Keto recipes for one</a>
+  </p>
+</section>
+
+<section class="features">
+  <h2>Three problems, one tool</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>🥘 Any recipe, your diet</h3>
+      <p>Paste a URL from any recipe site. We parse it, check every ingredient against
+      Keto, Mediterranean, Vegetarian, Vegan, Gluten-free or Low-FODMAP rules, and suggest verified substitutes when something conflicts.</p>
+    </div>
+    <div class="card">
+      <h3>🧂 True single-serving scaling</h3>
+      <p>Not just “divide by 4”. Staples scale linearly; salt, spices and seasonings follow a flavor-preserving curve so your downsized dish actually tastes right.</p>
+    </div>
+    <div class="card">
+      <h3>🛒 Zero-waste weekly plans</h3>
+      <p>Your fridge stock is planned first. The week reuses opened packs across meals, and the shopping list is grouped by supermarket aisle — netting out what you already have.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pricing">
+  <h2>Simple pricing</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Free</h3>
+      <p class="price">$0</p>
+      <ul>
+        <li>3 recipe imports per day</li>
+        <li>One dietary pattern</li>
+        <li>3-day meal plans</li>
+        <li>Basic shopping list</li>
+      </ul>
+      <a class="cta secondary" href="/settings.html">Get started</a>
+    </div>
+    <div class="card featured">
+      <h3>Pro</h3>
+      <p class="price">$5.99<span>/mo</span> or $49.99<span>/yr</span></p>
+      <ul>
+        <li>Unlimited imports</li>
+        <li>Switch diets freely</li>
+        <li>Full 7-day smart planning</li>
+        <li>AI-powered ingredient substitutions</li>
+        <li>PDF shopping lists &amp; plan archiving</li>
+        <li>Advanced nutrition analysis</li>
+      </ul>
+      <a class="cta" href="/dashboard.html">Go Pro</a>
+    </div>
+  </div>
+</section>

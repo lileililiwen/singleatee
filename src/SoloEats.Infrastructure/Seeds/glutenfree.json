@@ -1,0 +1,28 @@
+{
+  "mode": "GlutenFree",
+  "version": "1.0.0",
+  "rules": [
+    { "kind": "blacklist", "ingredient": "wheat flour", "reason": "Wheat contains gluten." },
+    { "kind": "blacklist", "ingredient": "all-purpose flour", "reason": "Wheat flour contains gluten." },
+    { "kind": "blacklist", "ingredient": "bread", "reason": "Wheat bread contains gluten." },
+    { "kind": "blacklist", "ingredient": "pasta", "reason": "Wheat pasta contains gluten." },
+    { "kind": "blacklist", "ingredient": "couscous", "reason": "Couscous is wheat-based." },
+    { "kind": "blacklist", "ingredient": "barley", "reason": "Barley contains gluten." },
+    { "kind": "blacklist", "ingredient": "rye", "reason": "Rye contains gluten." },
+    { "kind": "blacklist", "ingredient": "rye bread", "reason": "Rye bread contains gluten." },
+    { "kind": "blacklist", "ingredient": "soy sauce", "reason": "Conventional soy sauce contains wheat; use tamari." },
+    { "kind": "blacklist", "ingredient": "seitan", "reason": "Seitan is pure wheat gluten." },
+    { "kind": "blacklist", "ingredient": "tortilla", "reason": "Flour tortillas contain gluten; corn tortillas are fine." },
+    { "kind": "whitelist", "ingredient": "rice", "reason": "Naturally gluten-free staple." },
+    { "kind": "whitelist", "ingredient": "quinoa", "reason": "Naturally gluten-free pseudograin." },
+    { "kind": "whitelist", "category": "Meat", "reason": "Unprocessed meat is naturally gluten-free." },
+    { "kind": "whitelist", "category": "Vegetable", "reason": "Vegetables are naturally gluten-free." },
+    { "kind": "whitelist", "category": "Dairy", "reason": "Plain dairy is naturally gluten-free." }
+  ],
+  "macro": {
+    "carbsMinPct": 20, "carbsMaxPct": 60,
+    "fatMinPct": 20, "fatMaxPct": 50,
+    "proteinMinPct": 12, "proteinMaxPct": 35,
+    "tolerancePct": 5
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "mode": "Vegan",
+  "version": "1.0.0",
+  "rules": [
+    { "kind": "blacklist", "category": "Meat", "reason": "Vegan excludes all animal flesh." },
+    { "kind": "blacklist", "category": "Dairy", "reason": "Vegan excludes all animal-derived products." },
+    { "kind": "blacklist", "ingredient": "eggs", "reason": "Vegan excludes eggs." },
+    { "kind": "blacklist", "ingredient": "honey", "reason": "Animal-derived; not vegan." },
+    { "kind": "blacklist", "ingredient": "gelatin", "reason": "Animal-derived; not vegan." },
+    { "kind": "blacklist", "ingredient": "fish sauce", "reason": "Fish-derived; not vegan." },
+    { "kind": "blacklist", "ingredient": "worcestershire sauce", "reason": "Typically contains anchovies; choose a vegan version." },
+    { "kind": "whitelist", "category": "Vegetable", "reason": "Plant foods are the foundation." },
+    { "kind": "whitelist", "category": "Fruit", "reason": "Plant foods are the foundation." },
+    { "kind": "whitelist", "ingredient": "tofu", "reason": "Plant protein staple." },
+    { "kind": "whitelist", "ingredient": "tempeh", "reason": "Plant protein staple." },
+    { "kind": "whitelist", "ingredient": "chickpeas", "reason": "Plant protein staple." },
+    { "kind": "whitelist", "ingredient": "lentils", "reason": "Plant protein staple." }
+  ],
+  "macro": {
+    "carbsMinPct": 35, "carbsMaxPct": 65,
+    "fatMinPct": 20, "fatMaxPct": 45,
+    "proteinMinPct": 10, "proteinMaxPct": 30,
+    "tolerancePct": 5
+  }
+}

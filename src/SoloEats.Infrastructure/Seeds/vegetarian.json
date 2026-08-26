@@ -1,0 +1,23 @@
+{
+  "mode": "Vegetarian",
+  "version": "1.0.0",
+  "rules": [
+    { "kind": "blacklist", "category": "Meat", "reason": "Vegetarian excludes all meat and fish." },
+    { "kind": "blacklist", "ingredient": "fish sauce", "reason": "Fish-derived; not vegetarian." },
+    { "kind": "blacklist", "ingredient": "anchovy", "reason": "Fish; not vegetarian." },
+    { "kind": "blacklist", "ingredient": "worcestershire sauce", "reason": "Typically contains anchovies; choose a vegetarian version." },
+    { "kind": "blacklist", "ingredient": "gelatin", "reason": "Animal-derived; not vegetarian." },
+    { "kind": "whitelist", "category": "Dairy", "reason": "Eggs and dairy are allowed for vegetarians." },
+    { "kind": "whitelist", "ingredient": "eggs", "reason": "Eggs are allowed for vegetarians." },
+    { "kind": "whitelist", "category": "Vegetable", "reason": "Vegetables are a staple." },
+    { "kind": "whitelist", "ingredient": "tofu", "reason": "Plant protein staple." },
+    { "kind": "whitelist", "ingredient": "chickpeas", "reason": "Plant protein staple." },
+    { "kind": "whitelist", "ingredient": "lentils", "reason": "Plant protein staple." }
+  ],
+  "macro": {
+    "carbsMinPct": 30, "carbsMaxPct": 60,
+    "fatMinPct": 20, "fatMaxPct": 45,
+    "proteinMinPct": 12, "proteinMaxPct": 30,
+    "tolerancePct": 5
+  }
+}

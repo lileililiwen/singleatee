@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoloEats — Dashboard</title>
+<link rel="stylesheet" href="/shell.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+  .card { background:#fff; border:1px solid var(--border); border-radius:8px; padding:1rem 1.25rem; margin-top:1rem; }
+  .meter { height:10px; background:#e5e5e0; border-radius:5px; overflow:hidden; margin:.25rem 0 .75rem; }
+  .meter span { display:block; height:100%; background:var(--accent); }
+  .pro { color:var(--accent); font-weight:700; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:.5rem 1rem; cursor:pointer; }
+  button.secondary { background:#888; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dashboard</h1>
+  <div id="content"><p>Loading…</p></div>
+  <p id="status"></p>
+</main>
+<script src="/layout.js" defer></script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const status = (m) => $('status').textContent = m;
+const token = localStorage.getItem('token');
+
+if (!token) {
+  $('content').innerHTML = '<p>Please <a href="/settings.html">sign in</a> to view your dashboard.</p>';
+} else {
+  const res = await fetch('/api/me/summary', { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) { $('content').innerHTML = '<p>Could not load dashboard.</p>'; }
+  else render(await res.json());
+}
+
+function meter(label, used, total) {
+  const pct = total == null ? 100 : Math.min(100, Math.round(100 * used / Math.max(total, 1)));
+  return `<p><b>${label}</b>: ${used}${total == null ? '' : ` / ${total}`}</p>
+          <div class="meter"><span style="width:${pct}%"></span></div>`;
+}
+
+function render(s) {
+  let html = '';
+  if (!s.hasProfile) {
+    html += `<div class="card"><b>Welcome!</b> Complete your <a href="/settings.html">diet profile</a> to unlock the planner.</div>`;
+  } else {
+    html += `<div class="card">
+      <h3>Your diet</h3>
+      <p><b>${s.dietMode}</b>${s.preference && s.preference !== 'None' ? ` · ${s.preference}` : ''}
+         ${s.dailyCalorieTarget ? ` · ${s.dailyCalorieTarget} kcal/day target` : ''}</p>
+      ${s.blacklist.length ? `<small>Avoiding: ${s.blacklist.join(', ')}</small>` : '<small>No personal blacklist items.</small>'}
+    </div>`;
+  }
+
+  html += `<div class="card">
+    <h3>Usage &amp; plan ${s.isPro ? '<span class="pro">PRO</span>' : '(Free)'}</h3>
+    ${s.isPro
+      ? '<p>Unlimited imports · 7-day plans · all Pro features.</p>'
+      : meter('Imports left today', s.importsRemainingToday ?? 0, 3)}
+    <p>Plan horizon: up to <b>${s.maxPlanDays} days</b></p>
+    ${s.isPro
+      ? '<button class="secondary" id="portalBtn">Manage subscription</button>'
+      : '<button id="upgradeBtn">Upgrade to Pro — $5.99/mo or $49.99/yr</button>'}
+  </div>`;
+
+  html += `<div class="card">
+    <h3>Your kitchen</h3>
+    <p>${s.recipeCount} recipes in library · ${s.stockItemCount} items in fridge</p>
+    ${s.activePlan ? `<p>Active plan: <a href="/planner.html">${s.activePlan.days}-day, revision ${s.activePlan.revision}</a></p>` : '<p>No active meal plan — <a href="/planner.html">generate one</a>.</p>'}
+  </div>`;
+
+  $('content').innerHTML = html;
+
+  const upgrade = document.getElementById('upgradeBtn');
+  upgrade?.addEventListener('click', async () => {
+    status('Redirecting to checkout…');
+    const res = await fetch('/api/billing/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ term: 'monthly' }),
+    });
+    if (res.status === 503) { status((await res.json()).message); return; }
+    location.href = (await res.json()).url;
+  });
+  document.getElementById('portalBtn')?.addEventListener('click', async () => {
+    const res = await fetch('/api/billing/portal', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) location.href = (await res.json()).url;
+    else status((await res.json()).message ?? 'Portal unavailable.');
+  });
+}
+</script>
+</body>
+</html>
