@@ -53,3 +53,10 @@ Free-tier users SHALL receive 3-day plans; Pro users receive full 7-day plans. (
 - **WHEN** a free-tier user generates a plan
 - **THEN** it covers 3 days and an upgrade prompt mentions 7-day planning
 
+### Requirement: Slot model extension
+The plan slot model SHALL support variable meal-type rows per day (breakfast, lunch, dinner, optional morning/afternoon snacks, optional dinner side) while preserving unique (plan, day, type) constraints and existing hard filters for all slots.
+
+#### Scenario: Unique constraint holds for new types
+- **WHEN** two snack rows target the same day and slot kind
+- **THEN** persistence rejects the duplicate
+
