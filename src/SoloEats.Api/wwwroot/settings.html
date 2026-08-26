@@ -75,6 +75,16 @@
       </div>
     </fieldset>
 
+    <fieldset>
+      <legend>Custom diet modes <small>(Pro)</small></legend>
+      <ul id="customList"></ul>
+      <div class="row">
+        <input type="text" id="customName" placeholder="e.g. Pescatarian">
+        <button type="button" id="createCustom">Create</button>
+      </div>
+      <div id="customDetail"></div>
+    </fieldset>
+
     <button type="submit">Save profile</button>
   </form>
   <p id="status"></p>
@@ -189,7 +199,63 @@ $('addAvoid').onclick = async () => {
   await loadBlacklist();
 };
 
-if (token) loadProfile().catch(() => {});
+if (token) { loadProfile().catch(() => {}); loadCustom().catch(() => {}); }
+
+// --- Custom diet modes ---
+async function loadCustom() {
+  const items = await (await api('/api/diets/custom')).json();
+  $('customList').innerHTML = items.map(i =>
+    `<li>${i.name} · ${i.ruleCount} rule(s) · v${i.version}<span class="row">` +
+    `<button onclick="window.__editCustom(${i.id},'${i.name.replace(/'/g,"\'")}')">Edit</button>` +
+    `<button onclick="window.__activateCustom(${i.id})">Activate</button>` +
+    `<button class="secondary" onclick="window.__delCustom(${i.id})">Delete</button>` +
+    `</span></li>`).join('') || '<li>No custom modes yet.</li>';
+}
+$('createCustom').onclick = async () => {
+  const name = $('customName').value.trim();
+  if (!name) return;
+  const res = await api('/api/diets/custom', { method: 'POST', body: JSON.stringify({ name }) });
+  status(res.ok ? 'Custom mode created.' : (await res.json()).message ?? 'Create failed.');
+  $('customName').value = '';
+  await loadCustom();
+};
+window.__editCustom = async (id, name) => {
+  const detail = await (await api('/api/diets/custom/' + id)).json();
+  let html = '<h4>' + detail.name + ' (v' + detail.version + ')</h4><table><tr><th>Kind</th><th>Target</th><th>Threshold g</th><th>Reason</th><th></th></tr>';
+  for (const r of detail.rules || []) {
+    html += '<tr><td>' + r.kind + '</td><td>' + (r.ingredientId ?? r.category ?? '') + '</td><td>' + (r.thresholdGrams ?? '') + '</td><td>' + r.reason + '</td><td><button class="secondary" onclick="window.__delRule(' + id + ',' + r.id + ')">Delete</button></td></tr>';
+  }
+  html += '</table><div class="row">' +
+    '<select id="ruleKind"><option value="Blacklist">Blacklist</option><option value="Whitelist">Whitelist</option><option value="Limit">Limit</option></select>' +
+    '<input type="text" id="ruleIngredient" placeholder="ingredient name">' +
+    '<select id="ruleCategory"><option value="">(or category)</option>' +
+    ['Meat','Staple','Vegetable','Fruit','Dairy','Fat','Spice','Seasoning','Sweetener','Additive'].map(c=>'<option>'+c+'</option>').join('') +
+    '</select>' +
+    '<input type="number" id="ruleGrams" placeholder="threshold g (limit)">' +
+    '<input type="text" id="ruleReason" placeholder="reason">' +
+    '<button id="addRuleBtn">Add rule</button></div>';
+  $('customDetail').innerHTML = html;
+  $('addRuleBtn').onclick = async () => {
+    const body = { kind: $('ruleKind').value, ingredientName: $('ruleIngredient').value.trim() || null,
+      category: $('ruleCategory').value || null, thresholdGrams: Number($('ruleGrams').value) || null, reason: $('ruleReason').value };
+    const res = await api('/api/diets/custom/' + id + '/rules', { method: 'POST', body: JSON.stringify(body) });
+    status(res.ok ? 'Rule added.' : (await res.json()).message ?? 'Add failed.');
+    await window.__editCustom(id, name);
+  };
+};
+window.__activateCustom = async (id) => {
+  const res = await api('/api/diets/custom/' + id + '/activate', { method: 'POST' });
+  status(res.ok ? 'Activated.' : (await res.json()).message ?? 'Activate failed.');
+};
+window.__delCustom = async (id) => {
+  if (!confirm('Delete this custom mode?')) return;
+  await api('/api/diets/custom/' + id, { method: 'DELETE' });
+  await loadCustom();
+};
+window.__delRule = async (mid, rid) => {
+  await api('/api/diets/custom/' + mid + '/rules/' + rid, { method: 'DELETE' });
+  await window.__editCustom(mid, document.querySelector('#customDetail h4')?.textContent.split(' (')[0] || '');
+};
 </script>
 <script src="/layout.js" defer></script>
 </body>

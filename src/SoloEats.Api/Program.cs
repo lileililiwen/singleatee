@@ -140,6 +140,7 @@ public partial class Program
         app.MapSummaryEndpoints();
         app.MapNotificationEndpoints();
         app.MapAdminEndpoints();
+        app.MapCustomDietEndpoints();
         app.MapRazorPages();
 
         // Nightly candidate-pool warm-up when a Hangfire server is configured (task 1.4).

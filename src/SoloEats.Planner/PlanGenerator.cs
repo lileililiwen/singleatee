@@ -25,7 +25,8 @@ public class PlanGenerator(
     ISubscriptionLimits limits,
     PackSizeCatalog packs,
     ShoppingListBuilder shoppingList,
-    LlmRecipeSynthesizer? synthesizer = null)
+    LlmRecipeSynthesizer? synthesizer = null,
+    UserComplianceEvaluator? evaluator = null)
 {
     private readonly Random _random = new(20260826); // deterministic tie-breaking
 

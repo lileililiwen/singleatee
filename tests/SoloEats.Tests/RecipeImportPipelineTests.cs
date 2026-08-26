@@ -35,6 +35,7 @@ public class RecipeImportPipelineTests : IAsyncLifetime
         var engine = new DietaryRuleEngine(new EfRuleSetProvider(factory), resolver);
 
         var conversions = new UnitConversionService();
+        var evaluator = new UserComplianceEvaluator(factory, engine, new CompositeRuleSetProvider(factory));
         _pipeline = new RecipeImportPipeline(
             factory,
             _fetcher,
@@ -43,7 +44,8 @@ public class RecipeImportPipelineTests : IAsyncLifetime
             conversions,
             resolver,
             engine,
-            new SoloEats.Importer.Scaling.ServingSnapshotService(factory, resolver, conversions, new ServingScaler()));
+            new SoloEats.Importer.Scaling.ServingSnapshotService(factory, resolver, conversions, new ServingScaler()),
+            evaluator);
     }
 
     public async Task InitializeAsync()

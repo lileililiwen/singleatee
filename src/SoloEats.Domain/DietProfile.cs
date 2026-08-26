@@ -25,6 +25,9 @@ public class DietProfile
     public int PatternSwitchCount { get; set; }
     public DateTimeOffset? SwitchWindowStartUtc { get; set; }
 
+    /// <summary>When set, the active pattern is this user-owned custom mode instead of <see cref="Mode"/>.</summary>
+    public int? CustomModeId { get; set; }
+
     public ICollection<ProfileBlacklistItem> BlacklistItems { get; set; } = new List<ProfileBlacklistItem>();
 }
 

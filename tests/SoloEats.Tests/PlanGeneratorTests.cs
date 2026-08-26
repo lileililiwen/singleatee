@@ -54,20 +54,21 @@ public class PlanGeneratorTests : IAsyncLifetime
         return recipe;
     }
 
-    private PlanGenerator BuildGenerator(int maxPlanDays = 3)
+    private PlanGenerator BuildGenerator(int maxPlanDays = 3, UserComplianceEvaluator? evalOverride = null)
     {
         var factory = new SingleDbContextFactory(_options);
-        using var db = factory.CreateDbContext();
         var resolver = new AliasResolver(new EfAliasIndex(factory));
-        var engine = new DietaryRuleEngine(new EfRuleSetProvider(factory), resolver);
+        var composite = new CompositeRuleSetProvider(factory);
+        var engine = new DietaryRuleEngine(composite, resolver);
+        var evaluator = evalOverride ?? new UserComplianceEvaluator(factory, engine, composite);
         var limits = new StubLimits(maxPlanDays);
         var conversions = new SoloEats.Importer.Conversions.UnitConversionService();
         var packs = new PackSizeCatalog();
-        var candidates = new CandidatePoolProvider(factory, engine,
+        var candidates = new CandidatePoolProvider(factory, evaluator,
             new Microsoft.Extensions.Caching.Memory.MemoryCache(
                 Microsoft.Extensions.Options.Options.Create(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions())));
         var shoppingList = new ShoppingListBuilder(factory, resolver, packs);
-        return new PlanGenerator(factory, candidates, limits, packs, shoppingList);
+        return new PlanGenerator(factory, candidates, limits, packs, shoppingList, evaluator: evaluator);
     }
 
     [Fact]

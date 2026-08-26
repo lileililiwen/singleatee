@@ -83,6 +83,7 @@ public class DietProfileConfiguration : IEntityTypeConfiguration<DietProfile>
         b.HasIndex(x => x.UserId).IsUnique();
         b.Property(x => x.Mode).HasConversion<string>().HasMaxLength(20);
         b.Property(x => x.Preference).HasConversion<string>().HasMaxLength(16);
+        b.Property(x => x.CustomModeId);
 
         b.HasMany(x => x.BlacklistItems)
             .WithOne()
@@ -266,6 +267,50 @@ public class ProductLookupCacheConfiguration : IEntityTypeConfiguration<ProductL
         b.Property(x => x.Barcode).HasMaxLength(20).IsRequired();
         b.HasIndex(x => x.Barcode).IsUnique();
         b.Property(x => x.PayloadJson).HasMaxLength(4_096);
+    }
+}
+
+public class CustomDietModeConfiguration : IEntityTypeConfiguration<CustomDietMode>
+{
+    public void Configure(EntityTypeBuilder<CustomDietMode> b)
+    {
+        b.HasKey(x => x.Id);
+        b.Property(x => x.UserId).HasMaxLength(64).IsRequired();
+        b.Property(x => x.Name).HasMaxLength(40).IsRequired();
+        b.Property(x => x.Version).HasMaxLength(32).IsRequired();
+        b.HasIndex(x => new { x.UserId, x.Name }).IsUnique();
+
+        b.HasMany(x => x.Rules)
+            .WithOne(r => r.Mode)
+            .HasForeignKey(r => r.ModeId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public class CustomDietRuleConfiguration : IEntityTypeConfiguration<CustomDietRule>
+{
+    public void Configure(EntityTypeBuilder<CustomDietRule> b)
+    {
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Kind).HasConversion<string>().HasMaxLength(16);
+        b.Property(x => x.Category).HasConversion<string?>(c => c == null ? null : c.ToString(), s => s == null ? null : Enum.Parse<IngredientCategory>(s!)).HasMaxLength(24);
+        b.Property(x => x.Reason).HasMaxLength(512).IsRequired();
+
+        b.HasOne(r => r.Ingredient)
+            .WithMany()
+            .HasForeignKey(r => r.IngredientId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public class CustomDietModeVersionConfiguration : IEntityTypeConfiguration<CustomDietModeVersion>
+{
+    public void Configure(EntityTypeBuilder<CustomDietModeVersion> b)
+    {
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Version).HasMaxLength(32).IsRequired();
+        b.Property(x => x.RulesJson).HasMaxLength(8_192);
+        b.HasIndex(x => new { x.ModeId, x.Version }).IsUnique();
     }
 }
 

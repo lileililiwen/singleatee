@@ -17,7 +17,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<EfAliasIndex>();
         services.AddSingleton<IAliasIndex, EfAliasIndex>(sp => sp.GetRequiredService<EfAliasIndex>());
         services.AddSingleton<DietEngine.IAliasIndexInvalidator, EfAliasIndex>(sp => sp.GetRequiredService<EfAliasIndex>());
-        services.AddSingleton<IRuleSetProvider, EfRuleSetProvider>();
+        services.AddSingleton<CompositeRuleSetProvider>();
+        services.AddSingleton<IRuleSetProvider>(sp => sp.GetRequiredService<CompositeRuleSetProvider>());
 
         // Resolver decorator capturing unresolved names for the review queue.
         services.AddSingleton<UnresolvedNameCaptureQueue>();
@@ -32,6 +33,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<SoloEats.DietEngine.IIngredientResolver>(sp => sp.GetRequiredService<CapturingAliasResolver>());
 
         services.AddScoped<SoloEats.Domain.IInventoryProvider, EfInventoryProvider>();
+
+        // User compliance facade so all features honor custom diet modes uniformly.
+        services.AddScoped<UserComplianceEvaluator>();
 
         // Billing-backed limits (replaces the free-tier stub).
         services.AddScoped<SoloEats.Domain.IEntitlementService, EntitlementService>();

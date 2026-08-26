@@ -30,31 +30,29 @@ public interface ICandidatePoolProvider
 /// </summary>
 public class CandidatePoolProvider(
     IDbContextFactory<SoloEatsDbContext> factory,
-    IDietaryRuleEngine engine,
+    UserComplianceEvaluator evaluator,
     IMemoryCache cache) : ICandidatePoolProvider
 {
     public async Task<IReadOnlyList<PlanCandidate>> GetCandidatesAsync(string userId, CancellationToken ct = default)
-        => await cache.GetOrCreateAsync($"candidates:{userId}", async entry =>
+    {
+        var ctx = await evaluator.GetContextAsync(userId, ct);
+        var cacheKey = $"candidates:{userId}:{ctx.RuleSetVersion}";
+        return await cache.GetOrCreateAsync(cacheKey, async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24);
-            return await BuildAsync(userId, ct);
+            return await BuildAsync(ctx, ct);
         }) ?? [];
+    }
 
     public async Task InvalidateAsync(string userId) => cache.Remove($"candidates:{userId}");
 
-    private async Task<IReadOnlyList<PlanCandidate>> BuildAsync(string userId, CancellationToken ct)
+    private async Task<IReadOnlyList<PlanCandidate>> BuildAsync(UserDietContext ctx, CancellationToken ct)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
 
-        var profile = await db.DietProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == userId, ct);
-        if (profile is null) return [];
-
-        var blacklistIds = await db.ProfileBlacklistItems
-            .Where(i => i.UserId == userId).Select(i => i.IngredientId).ToListAsync(ct);
-
         var recipes = await db.Recipes.AsNoTracking()
             .Include(r => r.Ingredients).ThenInclude(i => i.Ingredient)
-            .Where(r => r.UserId == userId)
+            .Where(r => r.UserId == ctx.UserId)
             .ToListAsync(ct);
 
         var candidates = new List<PlanCandidate>();
@@ -64,7 +62,7 @@ public class CandidatePoolProvider(
                 .Select(i => new ParsedIngredient(i.Ingredient?.CanonicalName ?? i.Name, i.Grams ?? 0))
                 .ToList();
 
-            var verdict = await engine.EvaluateAsync(profile.Mode, parsed, blacklistIds, ct);
+            var verdict = await evaluator.EvaluateAsync(ctx, parsed, ct);
             if (verdict.Type != VerdictType.Compliant) continue;
 
             // Macro split from ingredient nutrition.

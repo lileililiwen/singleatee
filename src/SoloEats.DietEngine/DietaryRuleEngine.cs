@@ -36,7 +36,16 @@ public sealed class DietaryRuleEngine : IDietaryRuleEngine
     {
         var ruleSet = await _ruleSets.GetActiveRuleSetAsync(mode, ct)
                       ?? throw new InvalidOperationException($"No active rule set seeded for {mode}.");
+        return await EvaluateRuleSetAsync(ruleSet, ingredients, personalBlacklistIngredientIds, ct);
+    }
 
+    /// <summary>Evaluates against an explicit rule set (custom diet modes).</summary>
+    public Task<ComplianceVerdict> EvaluateRuleSetAsync(
+        DietRuleSet ruleSet,
+        IReadOnlyList<ParsedIngredient> ingredients,
+        IReadOnlyCollection<int>? personalBlacklistIngredientIds,
+        CancellationToken ct = default)
+    {
         var resolved = ingredients
             .Select(i => (Parsed: i, Resolution: _resolver.Resolve(i.Name)))
             .ToList();
@@ -52,7 +61,7 @@ public sealed class DietaryRuleEngine : IDietaryRuleEngine
             ? VerdictType.NonCompliant
             : offenders.Count > 0 ? VerdictType.MinorConflict : VerdictType.Compliant;
 
-        return new ComplianceVerdict(type, offenders, macro, ruleSet.Version);
+        return Task.FromResult(new ComplianceVerdict(type, offenders, macro, ruleSet.Version));
     }
 
     public MacroCheckResult CheckMacros(

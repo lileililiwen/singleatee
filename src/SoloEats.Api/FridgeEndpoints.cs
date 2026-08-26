@@ -173,15 +173,11 @@ public static class FridgeEndpoints
     private static async Task<IResult> ConflictsAsync(
         IUserContext userContext,
         SoloEatsDbContext db,
-        IDietaryRuleEngine engine)
+        UserComplianceEvaluator evaluator)
     {
         var profile = await db.DietProfiles.AsNoTracking()
             .FirstOrDefaultAsync(p => p.UserId == userContext.UserId);
         if (profile is null) return Results.Ok(Array.Empty<ConflictAlertResponse>());
-
-        var blacklistIds = await db.ProfileBlacklistItems
-            .Where(i => i.UserId == userContext.UserId)
-            .ToListAsync();
 
         var items = await db.StockItems.AsNoTracking()
             .Include(i => i.Ingredient)
@@ -192,33 +188,21 @@ public static class FridgeEndpoints
         foreach (var item in items)
         {
             var canonical = item.Ingredient.CanonicalName;
-            var blacklisted = blacklistIds.Any(b => b.IngredientId == item.IngredientId);
+            var verdict = await evaluator.EvaluateOneAsync(userContext.UserId!, new ParsedIngredient(canonical, 100));
+            if (verdict.Type == VerdictType.Compliant) continue;
 
-            VerdictType type;
-            string reason;
-            string guidance;
-            if (blacklisted)
-            {
-                type = VerdictType.NonCompliant;
-                reason = $"'{canonical}' is on your personal blacklist.";
-                guidance = "Avoid entirely — dispose, gift, or swap it.";
-            }
-            else
-            {
-                var verdict = await engine.EvaluateAsync(profile.Mode, [new ParsedIngredient(canonical, 100)], blacklistIds.Select(b => b.IngredientId).ToList());
-                if (verdict.Type == VerdictType.Compliant) continue;
-                type = verdict.Type;
-                reason = string.Join("; ", verdict.OffendingIngredients.Select(o => o.Reason));
-                guidance = type == VerdictType.NonCompliant
-                    ? "Not usable in your meal plans — use up outside the plan, gift, or replace."
-                    : "Borderline for your diet — fine in small amounts; prefer substitutes when possible.";
-            }
+            var blacklisted = verdict.OffendingIngredients.Any(o => o.IngredientId == item.IngredientId && o.Reason.Contains("personal blacklist", StringComparison.OrdinalIgnoreCase));
+            var reason = blacklisted
+                ? $"'{canonical}' is on your personal blacklist."
+                : string.Join("; ", verdict.OffendingIngredients.Select(o => o.Reason));
+            var guidance = verdict.Type == VerdictType.NonCompliant
+                ? "Not usable in your meal plans — use up outside the plan, gift, or replace."
+                : "Borderline for your diet — fine in small amounts; prefer substitutes when possible.";
 
             alerts.Add(new ConflictAlertResponse(
-                item.Id, canonical, item.Quantity, type.ToString(), reason, guidance));
+                item.Id, canonical, item.Quantity, verdict.Type.ToString(), reason, guidance));
         }
 
-        // Highest severity first.
         return Results.Ok(alerts
             .OrderByDescending(a => a.Severity == VerdictType.NonCompliant.ToString())
             .ThenBy(a => a.CanonicalName)

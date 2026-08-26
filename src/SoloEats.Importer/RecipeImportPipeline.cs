@@ -22,6 +22,7 @@ public class RecipeImportPipeline(
     IIngredientResolver resolver,
     IDietaryRuleEngine engine,
     Scaling.ServingSnapshotService snapshots,
+    Infrastructure.UserComplianceEvaluator evaluator,
     ILogger<RecipeImportPipeline>? logger = null)
 {
     public async Task RunAsync(Guid jobId, CancellationToken ct = default)
@@ -145,7 +146,8 @@ public class RecipeImportPipeline(
         }
 
         // Validate against diet mode + personal blacklist.
-        var verdict = await engine.EvaluateAsync(profile.Mode, parsedForEngine, blacklistIds, ct);
+        var evalContext = await evaluator.GetContextAsync(profile.UserId, ct);
+        var verdict = await evaluator.EvaluateAsync(evalContext, parsedForEngine, ct);
 
         if (verdict.Type == VerdictType.NonCompliant)
         {

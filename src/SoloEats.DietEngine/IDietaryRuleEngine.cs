@@ -34,4 +34,11 @@ public interface IDietaryRuleEngine
         MacroPreference preference,
         IReadOnlyList<ParsedIngredient> resolvedIngredients,
         Func<ParsedIngredient, Ingredient?> lookup);
+
+    /// <summary>Evaluates against an explicit rule set (custom diet modes).</summary>
+    Task<ComplianceVerdict> EvaluateRuleSetAsync(
+        DietRuleSet ruleSet,
+        IReadOnlyList<ParsedIngredient> ingredients,
+        IReadOnlyCollection<int>? personalBlacklistIngredientIds,
+        CancellationToken ct = default);
 }
