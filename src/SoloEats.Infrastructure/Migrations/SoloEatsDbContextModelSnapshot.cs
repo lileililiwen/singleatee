@@ -636,6 +636,9 @@ namespace SoloEats.Infrastructure.Migrations
                     b.Property<int>("Days")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("IncludeSnacks")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 

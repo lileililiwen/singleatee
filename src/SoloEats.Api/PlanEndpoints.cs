@@ -24,6 +24,10 @@ public static class PlanEndpoints
         plans.MapGet("/{id:int}/shopping-list.pdf", PdfExportAsync).RequirePro();
         plans.MapGet("/archived", ArchivedAsync).RequirePro();
         plans.MapGet("/{id:int}/nutrition", AdvancedNutritionAsync).RequirePro();
+        plans.MapGet("/{id:int}/snack-options", SnackOptionsAsync);
+        plans.MapPost("/{id:int}/snacks", AddSnackAsync);
+        plans.MapPost("/{id:int}/sides/suggestions", SideSuggestionsAsync);
+        plans.MapPost("/{id:int}/sides", AddSideAsync);
     }
 
     private static async Task<IResult> GenerateAsync(
@@ -175,6 +179,91 @@ public static class PlanEndpoints
         return Results.Ok(analysis);
     }
 
+    /// <summary>Lists diet-compliant snack candidates for the user's current plan context.</summary>
+    private static async Task<IResult> SnackOptionsAsync(
+        int id, MealType slot, IUserContext userContext,
+        SoloEatsDbContext db, SoloEats.Planner.SnackCandidateService snacks)
+    {
+        var plan = await LoadPlanAsync(db, id, userContext.UserId!);
+        if (plan is null) return Results.NotFound();
+        var cands = await snacks.GetSnackCandidatesAsync(userContext.UserId!, slot, remainingDailyKcal: 2000);
+        return Results.Ok(cands.Select(c => new SnackOptionResponse(
+            c.Title, c.Names.Zip(c.Grams, (n, g) => new SnackItemResponse(n, g)).ToList(), c.Kcal)));
+    }
+
+    /// <summary>Adds a chosen snack as a new planned meal (persisted as a real Recipe).</summary>
+    private static async Task<IResult> AddSnackAsync(
+        int id, AddSnackRequest request, IUserContext userContext,
+        SoloEatsDbContext db, SoloEats.Planner.SnackCandidateService snacks)
+    {
+        var plan = await LoadPlanAsync(db, id, userContext.UserId!);
+        if (plan is null) return Results.NotFound();
+        var candidate = new SoloEats.Planner.SnackCandidate(
+            request.Title, request.Names, request.Grams, request.Kcal);
+        var recipeId = await snacks.PersistSnackAsync(userContext.UserId!, candidate);
+        plan.Meals.Add(new PlannedMeal
+        {
+            DayIndex = request.DayIndex, Type = request.Slot, RecipeId = recipeId,
+        });
+        await db.SaveChangesAsync();
+        return Results.Created($"/api/plans/{plan.Id}/meals/{recipeId}", new SnackAddResponse(recipeId));
+    }
+
+    /// <summary>Returns up to 3 side suggestions ranked by reuse of week's other dinners.</summary>
+    private static async Task<IResult> SideSuggestionsAsync(
+        int id, SideSuggestionRequest request, IUserContext userContext,
+        SoloEatsDbContext db, SoloEats.Planner.SideRecommender recommender)
+    {
+        var plan = await LoadPlanAsync(db, id, userContext.UserId!);
+        if (plan is null) return Results.NotFound();
+        var dinner = plan.Meals.FirstOrDefault(m => m.Id == request.DinnerMealId && m.Type == MealType.Dinner);
+        if (dinner is null) return Results.NotFound();
+        var suggestions = await recommender.SuggestForDinnerAsync(userContext.UserId!, dinner.RecipeId);
+        return Results.Ok(suggestions.Select(s => new SideSuggestionResponse(
+            s.RecipeTitle, s.MatchScore, s.Reason)));
+    }
+
+    /// <summary>Adds a single-ingredient side to a dinner; rebuilds shopping list.</summary>
+    private static async Task<IResult> AddSideAsync(
+        int id, AddSideRequest request, IUserContext userContext,
+        SoloEatsDbContext db, SoloEats.Planner.ShoppingListBuilder shoppingList)
+    {
+        var plan = await LoadPlanAsync(db, id, userContext.UserId!);
+        if (plan is null) return Results.NotFound();
+        var dinner = plan.Meals.FirstOrDefault(m => m.Id == request.DinnerMealId && m.Type == MealType.Dinner);
+        if (dinner is null) return Results.NotFound();
+
+        var ingredient = await db.Ingredients.FirstOrDefaultAsync(i => i.CanonicalName == request.IngredientName);
+        if (ingredient is null) return Results.NotFound();
+
+        var url = $"manual://side/{Guid.NewGuid():N}";
+        var recipe = new Recipe
+        {
+            UserId = userContext.UserId!, SourceUrl = url,
+            Title = $"Side: {ingredient.CanonicalName}",
+            PrepMinutes = 5, CookMinutes = 0, OriginalServings = 1,
+            Steps = ["Prepare and serve alongside the main dish."],
+            Verdict = VerdictType.Compliant, RuleSetVersion = plan.RuleSetVersion,
+        };
+        recipe.Ingredients.Add(new RecipeIngredient
+        {
+            Name = ingredient.CanonicalName, RawQuantity = $"{request.Grams:0.#} g",
+            Grams = request.Grams, IngredientId = ingredient.Id, Category = ingredient.Category,
+        });
+        db.Recipes.Add(recipe);
+        plan.Meals.Add(new PlannedMeal
+        {
+            DayIndex = dinner.DayIndex, Type = MealType.Side, RecipeId = recipe.Id,
+        });
+        await db.SaveChangesAsync();
+
+        var sections = await shoppingList.BuildAsync(userContext.UserId!,
+            plan.Meals.Select(m => m.RecipeId).Distinct().ToList());
+        plan.ShoppingListJson = System.Text.Json.JsonSerializer.Serialize(sections, JsonOpts);
+        await db.SaveChangesAsync();
+        return Results.Ok(new { recipeId = recipe.Id });
+    }
+
     private static async Task<MealPlan?> LoadPlanAsync(SoloEatsDbContext db, int id, string userId) =>
         await db.MealPlans
             .Include(p => p.Meals)
@@ -234,6 +323,13 @@ public static class PlanEndpoints
 
 public sealed record GeneratePlanRequest(DateOnly? StartDate, int? Days);
 public sealed record SwapMealRequest(int PlannedMealId);
+public sealed record AddSnackRequest(int DayIndex, MealType Slot, string Title, IReadOnlyList<string> Names, IReadOnlyList<double> Grams, double Kcal);
+public sealed record SnackAddResponse(int RecipeId);
+public sealed record SnackItemResponse(string Name, double Grams);
+public sealed record SnackOptionResponse(string Title, IReadOnlyList<SnackItemResponse> Items, double Kcal);
+public sealed record SideSuggestionRequest(int DinnerMealId);
+public sealed record SideSuggestionResponse(string RecipeTitle, double MatchScore, string Reason);
+public sealed record AddSideRequest(int DinnerMealId, string IngredientName, double Grams);
 public sealed record MarkCookedResponse(double Consumed, double Shortfall);
 
 public sealed record PlanSummaryResponse(int Id, DateOnly StartDate, int Days, int Revision, DietMode Mode);

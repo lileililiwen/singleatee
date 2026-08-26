@@ -4,7 +4,10 @@ public enum MealType
 {
     Breakfast = 0,
     Lunch = 1,
-    Dinner = 2
+    Dinner = 2,
+    SnackMorning = 3,
+    SnackAfternoon = 4,
+    Side = 5
 }
 
 /// <summary>A generated meal plan. Regeneration creates a new revision; the latest is active.</summary>

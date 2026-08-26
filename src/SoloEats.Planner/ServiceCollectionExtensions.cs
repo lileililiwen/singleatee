@@ -16,6 +16,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ShoppingListBuilder>();
         services.AddScoped<StockService>();
         services.AddScoped<PlanService>();
+        services.AddScoped<SnackCandidateService>();
+        services.AddScoped<SideRecommender>();
 
         // LLM synthesis is optional: only wired when the client reports IsConfigured.
         services.AddScoped<LlmRecipeSynthesizer>();
